@@ -168,7 +168,7 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 
 - **Especificació primer.** Abans de cap línia de codi: problema, usuari, abast (dins i fora de la v1), vuit històries d'usuari amb criteris d'acceptació, model de dades i supòsits ([SPEC.md](SPEC.md)).
 - **Sis fases incrementals**, cadascuna amb el mateix cicle: pla curt → aprovació → construcció → **prova manual** per part de l'usuari → correccions → **commit**.
-- **Gestió del canvi.** Provar la interfície real va fer aflorar millores (un modal de revisió, blocs llegits de Notion, una vista setmanal interactiva). Cada canvi d'abast es va decidir explícitament, amb el motiu i l'impacte en el temps, i queda documentat al [Registre de canvis](SPEC.md#9-registre-de-canvis) (12 canvis).
+- **Gestió del canvi.** Provar la interfície real va fer aflorar millores (un modal de revisió, blocs llegits de Notion, una vista setmanal interactiva). Cada canvi d'abast es va decidir explícitament, amb el motiu i l'impacte en el temps, i queda documentat al [Registre de canvis](SPEC.md#9-registre-de-canvis) (14 canvis).
 - **Privacitat per disseny.** Secrets fora del codi (`.env`), pla personal fora del repositori, i revisió completa de l'historial abans de publicar-lo.
 
 | Fase | Contingut | Històries |
@@ -193,7 +193,7 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 | Criteri | Resultat |
 |---|---|
 | La v1 funciona el diumenge 22/11/2026 | ✅ Fases 0–4 operatives el 22/11; empaquetament i documentació el 23/11 |
-| Registra totes les sessions de la setmana del 23/11 | ⏳ En curs: setmana d'ús real |
+| Registra totes les sessions de la setmana del 23/11 | ✅ 14 sessions registrades amb l'eina i cap a mà (comprovat el 07/12/2026) |
 | La construcció no passa de ~6 h | ⚠️ Menys de 8 h reals: el desviament ve dels canvis d'abast acceptats (registrats a l'SPEC) |
 
 ### Stack

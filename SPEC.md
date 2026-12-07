@@ -200,3 +200,5 @@ Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les ho
 | 14 | `start.bat` crida `launcher.py`: arrenca sense *debug*, obre el navegador quan el servidor respon i, si l'eina ja està en marxa, només obre el navegador | Un sol `start.bat` | Les comprovacions i les esperes són més clares i segures en Python |
 
 **Tancament de la v1:** totes les històries d'usuari (HU1–HU8) superen la seva prova manual. Resultat respecte als criteris d'èxit (§1): v1 operativa el 22/11/2026 ✅; registre de la setmana del 23/11 en curs ⏳; construcció en menys de 8 h davant de les ~6 h previstes ⚠️, per canvis d'abast acceptats i documentats en aquesta secció.
+
+**Actualització 07/12/2026:** criteri d'èxit 2 complert ✅. Del 23 al 27/11 es van registrar 14 sessions amb l'eina i cap a mà.
