@@ -1,6 +1,6 @@
 # SPEC — NotionCronoTool v1
 
-*Versió 1.4 (final de la v1) · 24/11/2026 · Responsable: autor del repositori · Canvis respecte a la 1.0 a la secció 9*
+*Versió 1.5 (fase 6: configuració del pla) · 13/12/2026 · Responsable: autor del repositori · Canvis respecte a la 1.0 a la secció 9*
 
 ## 1. Problema i objectiu
 
@@ -12,6 +12,15 @@ Segueixo un pla d'estudi amb hores previstes per bloc (PM, Python, SQL...). Sens
 - La v1 funciona el diumenge 22/11/2026.
 - Registra totes les sessions de la setmana del 23/11.
 - La construcció no passa de ~6 h de dedicació.
+
+**Fase 6 (desembre 2026): configuració del pla des de l'eina**
+
+Fins ara, canviar les hores previstes volia dir editar `config/plan.toml` a mà o demanar-ho a Claude Code. **Objectiu:** fer-ho des de l'eina, amb la mateixa interfície, sense canviar res del que ja funciona (cronòmetre, notes, enviament a Notion, vista setmanal).
+
+*Criteris d'èxit de la fase 6*
+- Puc crear un tipus de setmana nou, posar-hi hores i assignar-lo a un dilluns sense obrir cap fitxer ni Claude Code.
+- No es perd cap dada: les sessions i les notes de Notion no es toquen, i el pla actual es converteix al format nou amb totes les seves hores.
+- La fase es fa en unes 5 h de dedicació.
 
 ## 2. Usuari i context
 
@@ -33,6 +42,18 @@ Segueixo un pla d'estudi amb hores previstes per bloc (PM, Python, SQL...). Sens
 - Editar o esborrar sessions des de l'eina (es fa directament a Notion).
 - Diversos usuaris, inici de sessió, desplegament a internet.
 - Estadístiques avançades o gràfics.
+
+**Dins de la fase 6**
+- Una pestanya de configuració del pla setmanal.
+- Tipus de setmana amb nom (hores per bloc) i calendari que assigna un tipus a cada dilluns.
+- Grups editables (nom, blocs i terra).
+- Validacions, còpia de seguretat i escriptura segura de `config/plan.toml`.
+
+**Fora de la fase 6**
+- Crear, canviar el nom o esborrar blocs: es continua fent a Notion (opcions de `Bloc`).
+- Editar els paràmetres de `[app]` (títol, límit de 3 h, missatge del límit, vídeo de fons).
+- Historial de versions del pla més enllà d'una còpia de seguretat.
+- Conservar els comentaris escrits a mà dins `plan.toml`.
 
 ## 4. Històries d'usuari i criteris d'acceptació
 
@@ -97,6 +118,20 @@ Segueixo un pla d'estudi amb hores previstes per bloc (PM, Python, SQL...). Sens
 - [x] Un doble clic a `start.bat` engega el servidor i obre la pàgina al navegador.
 - [x] El `README.md` explica com instal·lar-la i fer-la servir, pensat per a algú que no programa.
 
+### HU9 — Configurar el pla setmanal (fase 6)
+*Com a estudiant, vull canviar el meu pla d'hores des de l'eina, sense editar fitxers ni demanar-ho a Claude Code.*
+- [ ] Una tercera pestanya, al costat de 📌 Inici i 📅 Setmana, amb icona d'engranatge. El títol «Configuració del pla setmanal» surt en passar-hi el ratolí o el focus del teclat, i el llegeix el lector de pantalla.
+- [ ] **Tipus de setmana:** puc crear-ne un de nou (en blanc o com a còpia d'un altre), canviar-ne el nom, editar-ne les hores per bloc i esborrar-lo amb confirmació. Un dels tipus és el **per defecte** i no es pot esborrar.
+- [ ] Els blocs de cada tipus són les opcions de `Bloc` de Notion. Les hores són ≥ 0 i admeten decimals (per exemple, 1,5). Mentre edito, veig el total de cada grup al costat del seu terra i el total de la setmana.
+- [ ] **Canvis a partir d'una data:** si deso canvis d'un tipus que ja s'ha fet servir en setmanes passades, l'eina em pregunta si s'apliquen a totes les setmanes o només a partir d'un dilluns (per defecte, el de la setmana actual). En el segon cas, guarda les hores anteriors en una còpia («Nom (fins al dd/mm/aaaa)») i l'assigna a les setmanes passades que feien servir el tipus, de manera que el seu previst no canvia.
+- [ ] **Calendari:** assigno un tipus a un dilluns concret o a un interval de dilluns (de… a…) i veig la llista de setmanes assignades. Puc canviar o treure una assignació. Les setmanes sense assignació fan servir el tipus per defecte. Si esborro un tipus assignat, l'eina m'avisa i aquelles setmanes tornen al tipus per defecte.
+- [ ] **Grups:** puc crear-ne, canviar-los el nom, esborrar-los, fixar-ne el terra i assignar-hi blocs. Cada bloc és com a màxim a un grup; els que no en tenen surten a «Altres».
+- [ ] Si el pla fa servir un bloc que no existeix a Notion, l'eina ho marca i em deixa passar-ne les hores a un bloc existent o esborrar-lo.
+- [ ] Els canvis només es desen en prémer «Desa». Si surto de la pestanya amb canvis sense desar, l'eina m'avisa.
+- [ ] Abans de desar, l'eina guarda una còpia de la versió anterior a `config/plan.backup.toml`. Si `plan.toml` ha canviat fora de l'eina mentre tenia la pestanya oberta, no el sobreescriu i m'avisa.
+- [ ] Després de desar, la vista Setmana fa servir el pla nou sense reiniciar el servidor: mostra el nom del tipus de setmana i les pestanyes de grups de l'esfera surten de la configuració.
+- [ ] L'eina no toca Notion en cap moment: ni les sessions, ni les notes, ni les propietats.
+
 ## 5. Model de dades a Notion
 
 **⏱ Sessions** (l'eina hi escriu)
@@ -119,11 +154,11 @@ Segueixo un pla d'estudi amb hores previstes per bloc (PM, Python, SQL...). Sens
 
 ## 6. Configuració: `config/plan.toml`
 
-Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les hores previstes per tipus de setmana.
+Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres, els tipus de setmana amb les hores previstes i el calendari que assigna un tipus a cada dilluns. Des de la fase 6 s'edita des de l'eina (HU9); es pot continuar editant a mà.
 
 > Les hores reals de cada usuari són al seu `config/plan.toml`, que **no es publica** (és a `.gitignore`). Al repositori hi ha `config/plan.example.toml`, amb la mateixa estructura i valors d'exemple com aquests:
 
-| Bloc | Setmana tipus | Setmana especial (exemple) |
+| Bloc | Setmana tipus | Setmana amb curs presencial (exemple) |
 |---|---|---|
 | PM | 10 | 8 |
 | Python | 4 | 2 |
@@ -136,8 +171,35 @@ Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les ho
 | Tancament setmanal | 0,5 | 1 |
 | IT Academy | 0 | 0 |
 
-- Qualsevol setmana sense tipus assignat fa servir la «setmana tipus».
-- Les setmanes especials s'assignen per data d'inici (dilluns) al fitxer.
+- Qualsevol setmana sense tipus assignat fa servir el tipus per defecte («Setmana tipus»).
+- Els tipus s'assignen per data d'inici (dilluns) al calendari.
+
+**Estructura des de la fase 6** (resum; els grups i `[app]` no canvien):
+
+```toml
+[plan]
+default_week_type = "Setmana tipus"
+
+[week_types."Setmana tipus"]
+"PM" = 10
+"Python" = 4
+# ... un valor per bloc
+
+[week_types."Setmana amb curs presencial"]
+"PM" = 8
+"Formació presencial" = 10
+# ...
+
+[calendar]
+"2027-01-04" = "Setmana amb curs presencial"
+
+# Només si el tipus per defecte ha canviat «a partir d'una data»:
+# les setmanes sense assignació anteriors a cada dilluns fan servir aquest tipus.
+[default_history]
+"2026-12-14" = "Setmana tipus (fins al 13/12/2026)"
+```
+
+**Conversió del format de la v1.** L'eina continua llegint el format antic (`[weeks.default]` i setmanes especials per data). En desar des de l'eina per primera vegada, el converteix: `default` passa a ser el tipus «Setmana tipus» i cada setmana especial passa a ser un tipus propi («Setmana del dd/mm/aaaa»), ja assignat al seu dilluns i amb les mateixes hores.
 
 ## 7. Fases
 
@@ -149,6 +211,7 @@ Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les ho
 | 3. Tasques | Selector de tasques amb cerca | HU6 | La sessió queda vinculada a la tasca triada |
 | 4. Previst davant de real | Lectura de la setmana i de `plan.toml`, taula i totals | HU7 | Els totals coincideixen amb la vista «Per bloc» de Notion |
 | 5. Tancament | `start.bat`, `README.md` per al portafoli, captura de pantalla | HU8 | Obrir l'eina amb doble clic des de zero |
+| 6. Configuració del pla | 6.1 SPEC v1.5 · 6.2 lectura, validació i escriptura del pla, amb proves automàtiques · 6.3 pestanya de configuració: tipus de setmana i calendari · 6.4 grups editables i pestanyes de grups dinàmiques · 6.5 README, captura amb valors d'exemple i `docs/fase-6-configuracio-pla.md` | HU9 | Crear un tipus nou, assignar-lo a un dilluns i veure'l a la vista Setmana; el pla antic es converteix sense perdre hores |
 
 ## 8. Supòsits (revisar si algun no és correcte)
 
@@ -158,6 +221,8 @@ Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les ho
 4. La notificació del navegador demana permís la primera vegada; si dic que no, només surt el missatge a la pàgina.
 5. El missatge del límit de 3 h és provisional fins que en definim el to.
 6. Per provar el límit de 3 h a la fase 1, es pot reduir temporalment a la configuració (per exemple, a 1 minut).
+7. *(Fase 6)* Canviar les hores d'un tipus de setmana canvia el previst de totes les setmanes que el fan servir, **llevat que** en desar triï «només a partir d'un dilluns»: llavors les setmanes anteriors conserven el previst que tenien (HU9).
+8. *(Fase 6)* La configuració s'edita des d'una sola pestanya alhora. Si el fitxer canvia per una altra via, l'eina no el sobreescriu (HU9).
 
 ## 9. Registre de canvis
 
@@ -202,3 +267,16 @@ Conté el missatge del límit de 3 h, els grups (PM, Dades), els terres i les ho
 **Tancament de la v1:** totes les històries d'usuari (HU1–HU8) superen la seva prova manual. Resultat respecte als criteris d'èxit (§1): v1 operativa el 22/11/2026 ✅; registre de la setmana del 23/11 en curs ⏳; construcció en menys de 8 h davant de les ~6 h previstes ⚠️, per canvis d'abast acceptats i documentats en aquesta secció.
 
 **Actualització 07/12/2026:** criteri d'èxit 2 complert ✅. Del 23 al 27/11 es van registrar 14 sessions amb l'eina i cap a mà.
+
+### v1.5 — fase 6 (configuració del pla) · 13/12/2026
+
+| # | Canvi | Abans | Motiu |
+|---|---|---|---|
+| 15 | El pla es configura des d'una **pestanya de l'eina** (HU9) | S'editava `plan.toml` a mà o amb Claude Code | Fer canvis i ampliacions del pla sense eines tècniques |
+| 16 | **Tipus de setmana amb nom**, assignats a dilluns des d'un calendari | Una setmana tipus i setmanes especials amb hores pròpies per data | Reutilitzar un patró de setmana (per exemple, «amb curs presencial») triant-ne el nom, sense tornar a escriure les hores. Decisió de l'usuari (opció 2) |
+| 17 | **Grups editables**; les pestanyes de grups de l'esfera surten de la configuració | Pestanyes PM · Dades · Altres fixes a la plantilla HTML | Un grup nou ha d'aparèixer a la vista Setmana sense tocar codi |
+| 18 | L'eina escriu `plan.toml` amb un **escriptor propi** (sense dependències noves); els comentaris escrits a mà no es conserven i l'eina hi escriu els seus | Només es llegia, amb `tomllib` | Opció A, triada per l'usuari: l'estructura és simple i ja no caldrà editar el fitxer a mà. Una llibreria que conservés els comentaris (`tomlkit`) afegiria una dependència |
+| 19 | Els blocs **continuen creant-se a Notion**; la configuració només hi assigna hores i grups | — | L'eina no modifica propietats de Notion (`CLAUDE.md`). Es valida que cada bloc del pla existeixi a Notion, perquè el mateix bloc amb dos noms diferents dins el pla feia que les seves hores no es comptessin |
+| 20 | En desar un tipus, puc aplicar els canvis **només a partir d'un dilluns**; l'eina conserva les hores anteriors en una còpia per a les setmanes passades. El calendari admet **intervals** de dilluns | Editar un tipus canviava també el previst de les setmanes passades | Petició de l'usuari en revisar l'SPEC: la vista Setmana d'una setmana passada ha de mostrar el pla que hi havia aleshores |
+
+**Impacte en el pressupost:** la fase 6 s'estima en 3–4 h; els tipus de setmana amb nom (canvi 16) hi afegeixen ~1 h i els canvis a partir d'una data (canvi 20), ~45 min. Acceptat el 13/12/2026. Si la fase s'allarga, el primer retall és el pas 6.4 (grups editables).
