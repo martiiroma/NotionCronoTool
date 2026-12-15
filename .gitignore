@@ -3,6 +3,8 @@
 
 # Personal study plan (hours). The repository has config/plan.example.toml instead.
 config/plan.toml
+config/plan.backup.toml
+config/plan.toml.tmp
 
 # Python virtual environment and caches
 .venv/

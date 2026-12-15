@@ -1,32 +1,35 @@
 # NotionCronoTool settings - EXAMPLE.
-# Copy this file to config/plan.toml and put your own hours there.
+# Copy this file to config/plan.toml and put your own hours there, or edit them
+# from the tool ("Configuració del pla setmanal" tab).
 # config/plan.toml is personal and is not uploaded to the repository (.gitignore).
 #
-# You can edit plan.toml at any time: the changes apply when you reload the page.
 # The list of blocks comes from Notion (the options of the "Bloc" property).
-# Here you only set the planned hours and the groups.
+# Here you only set the planned hours, the week types and the groups.
 
 [app]
 # Big title on the main page.
 title = "Pas a pas"
-
 # Maximum ACTIVE time per session, in minutes (pauses do not count).
-# For testing, you can lower it temporarily, e.g. 1 (one minute) or 0.5 (30 seconds).
 session_limit_minutes = 180
-
 # Message shown when a session reaches the limit.
 limit_message = "Has fet cim: 3 hores! 🏔️ Ara toca baixar al refugi. Descansa i continua més tard, o demà."
-
-# Background video: file name inside static/media/ (e.g. "pirineu.mp4").
-# Leave it empty to use a plain gradient background.
+# Background video: file name inside static/media/ (empty: plain gradient).
 background_video = ""
+
+
+# ---------- Default week type ----------
+# Used for every week that has no type in [calendar].
+[plan]
+default_week_type = "Setmana tipus"
 
 
 # ---------- Groups and weekly minimums (floors) ----------
 # Blocks that are in no group are shown under "Altres".
 
 [groups.PM]
-blocks = ["PM"]
+blocks = [
+  "PM",
+]
 floor = 10
 
 [groups.Dades]
@@ -41,12 +44,9 @@ blocks = [
 floor = 8
 
 
-# ---------- Planned hours per week (example values) ----------
-# [weeks.default] is the "setmana tipus": used for every week not listed below.
-# Special weeks are named by their Monday (YYYY-MM-DD).
-# Block names must match the "Bloc" options in Notion exactly.
+# ---------- Week types: planned hours per block ----------
 
-[weeks.default]
+[week_types."Setmana tipus"]
 "PM" = 10
 "Python" = 4
 "SQL i bases de dades" = 3
@@ -58,8 +58,7 @@ floor = 8
 "Tancament setmanal" = 0.5
 "IT Academy" = 0
 
-# Example of a special week (e.g. a week with an in-person course).
-[weeks."2027-01-04"]
+[week_types."Setmana amb curs presencial"]
 "PM" = 8
 "Python" = 2
 "SQL i bases de dades" = 2
@@ -70,3 +69,8 @@ floor = 8
 "Cerca de feina" = 1
 "Tancament setmanal" = 1
 "IT Academy" = 0
+
+
+# ---------- Calendar: week type for a given Monday (YYYY-MM-DD) ----------
+[calendar]
+"2027-01-04" = "Setmana amb curs presencial"

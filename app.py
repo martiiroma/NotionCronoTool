@@ -9,8 +9,18 @@ from datetime import date
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 
-from notion_api import NotionError, list_open_tasks
+from notion_api import NotionError, get_block_options, get_data_source, list_open_tasks
 from plan_config import get_ui_config
+from plan_editor import (
+    PlanConflict,
+    PlanInvalid,
+    apply_from,
+    plan_from_page,
+    read_plan_file,
+    save_plan,
+    unknown_blocks,
+    validate_plan,
+)
 from session_sender import check_sessions, count_queued, flush_queue, send_session, validate_session
 from weekly_report import build_week_report
 
@@ -18,6 +28,8 @@ from weekly_report import build_week_report
 load_dotenv()
 
 app = Flask(__name__)
+# Keep the order of the plan (groups, week types) in the JSON answers.
+app.json.sort_keys = False
 
 
 @app.route("/")
@@ -66,6 +78,60 @@ def week():
         return jsonify(ok=True, week=build_week_report(day))
     except NotionError as error:
         return jsonify(ok=False, message=str(error)), 502
+
+
+CONFLICT_MESSAGE = (
+    "El pla ha canviat fora de l'eina des que has obert aquesta pestanya. "
+    "Recarrega la pàgina per veure'l i torna a fer els canvis."
+)
+
+
+@app.get("/api/plan")
+def plan_settings():
+    """The weekly plan for the configuration tab, with the blocks of Notion."""
+    plan, plan_fingerprint = read_plan_file()
+    try:
+        blocks = get_block_options(get_data_source(os.getenv("NOTION_SESSIONS_DS_ID")))
+        notion_message = ""
+    except NotionError as error:
+        blocks = None
+        notion_message = f"No s'han pogut llegir els blocs de Notion: {error}"
+    return jsonify(
+        ok=True,
+        plan=plan,
+        fingerprint=plan_fingerprint,
+        blocks=blocks,
+        unknownBlocks=unknown_blocks(plan, blocks) if blocks is not None else [],
+        errors=validate_plan(plan),
+        notionMessage=notion_message,
+    )
+
+
+@app.put("/api/plan")
+def save_plan_settings():
+    """Save the plan edited in the configuration tab.
+
+    Body: {plan, fingerprint, keepPast: [{previous, current, from}]}.
+    keepPast lists the week types whose changes apply only from a Monday on.
+    """
+    data = request.get_json(silent=True) or {}
+    saved, plan_fingerprint = read_plan_file()
+    if data.get("fingerprint") != plan_fingerprint:
+        return jsonify(ok=False, conflict=True, message=CONFLICT_MESSAGE), 409
+    try:
+        plan = plan_from_page(data.get("plan") or {}, saved)
+        for change in data.get("keepPast", []):
+            previous = change["previous"]
+            current = change.get("current", previous)
+            plan = apply_from(saved, plan, previous, current, date.fromisoformat(change["from"]))
+        new_fingerprint = save_plan(plan, plan_fingerprint)
+    except PlanConflict:
+        return jsonify(ok=False, conflict=True, message=CONFLICT_MESSAGE), 409
+    except PlanInvalid as error:
+        return jsonify(ok=False, errors=error.errors, message="El pla té errors i no s'ha desat."), 400
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return jsonify(ok=False, message="Les dades enviades no són vàlides. No s'ha desat res."), 400
+    return jsonify(ok=True, plan=plan, fingerprint=new_fingerprint)
 
 
 @app.post("/api/sessions")

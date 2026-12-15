@@ -24,7 +24,7 @@ def build_week_report(any_day: date) -> dict:
     """Everything the weekly view needs, for the week that contains any_day."""
     monday = monday_of(any_day)
     next_monday = monday + timedelta(days=7)
-    is_special, planned = get_week_plan(monday)
+    week_type, planned = get_week_plan(monday)
 
     data = list_week_sessions(
         os.getenv("NOTION_SESSIONS_DS_ID"), _local_midnight(monday), _local_midnight(next_monday)
@@ -38,7 +38,7 @@ def build_week_report(any_day: date) -> dict:
         "nextStart": next_monday.isoformat(),
         "isCurrentWeek": monday == monday_of(date.today()),
         "rangeLabel": _range_label(monday, next_monday - timedelta(days=1)),
-        "weekType": "Setmana especial" if is_special else "Setmana tipus",
+        "weekType": week_type,
         "groups": _build_groups(blocks, planned, actual, feelings),
         "incompleteRows": incomplete,
     }
