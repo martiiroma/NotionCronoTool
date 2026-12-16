@@ -1371,3 +1371,441 @@ body[data-view="week"] .week-card {
     animation: none !important;
   }
 }
+
+/* ---------- Plan configuration view (plan-view.js) ---------- */
+
+/* One wide column: the stopwatch and the dial are hidden here */
+body[data-view="plan"] .title,
+body[data-view="plan"] .notion-status {
+  display: none;
+}
+
+body[data-view="plan"] .layout {
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+.plan-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 880px;
+}
+
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-heading {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: var(--text-shadow);
+}
+
+/* Section switch: Tipus de setmana / Calendari */
+.plan-subtabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.plan-subtab {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+  cursor: pointer;
+}
+
+.plan-subtab[aria-selected="true"] {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+}
+
+.plan-panel {
+  padding: 20px 22px;
+  border-radius: 24px;
+}
+
+.plan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.plan-select {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  min-width: 260px;
+  padding: 0 18px;
+  border-radius: 999px;
+}
+
+.plan-select-small {
+  min-width: 220px;
+  height: 38px;
+}
+
+/* The whole box opens the dropdown, not only the text */
+.plan-select .glass-select-trigger {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plan-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+  background: rgba(255, 181, 71, 0.4);
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.plan-button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: var(--text-shadow);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plan-button:hover:not(:disabled) {
+  background: var(--glass-bg-strong);
+}
+
+.plan-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.plan-button-primary {
+  background: rgba(255, 181, 71, 0.5);
+}
+
+.plan-button-primary:hover:not(:disabled) {
+  background: rgba(255, 181, 71, 0.65);
+}
+
+/* Name form: new, duplicate, rename */
+.plan-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.plan-field-label {
+  width: 100%;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-name-form .plan-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.plan-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  outline: none;
+  color-scheme: dark; /* white calendar icon in the date fields */
+}
+
+.plan-input::placeholder {
+  color: var(--text-soft);
+}
+
+.plan-input:focus {
+  border-color: #fff;
+}
+
+.plan-input[aria-invalid="true"] {
+  border-color: #ff8a80;
+  background: rgba(179, 38, 30, 0.35);
+}
+
+.plan-error {
+  width: 100%;
+  margin: 6px 0 0;
+  font-weight: 600;
+  color: var(--alert);
+  text-shadow: var(--text-shadow);
+}
+
+.plan-error:empty {
+  display: none;
+}
+
+/* Hours per block */
+.plan-hours-scroll,
+.plan-calendar-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+
+.plan-hours-scroll {
+  margin-top: 14px;
+  max-height: max(220px, calc(100vh - 460px));
+}
+
+.plan-hours-table .plan-col-hours {
+  width: 46%;
+}
+
+.plan-hours-table tr.is-group th {
+  text-align: left;
+}
+
+.plan-hours-input {
+  width: 96px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-group-total {
+  font-size: 0.9rem;
+}
+
+.plan-week-total {
+  margin: 12px 6px 0;
+  font-weight: 800;
+  text-align: right;
+  text-shadow: var(--text-shadow);
+}
+
+/* Blocks of the plan that do not exist in Notion */
+.plan-unknown {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(179, 38, 30, 0.32);
+}
+
+.plan-unknown-item + .plan-unknown-item {
+  margin-top: 14px;
+}
+
+.plan-unknown p {
+  margin: 0 0 8px;
+  font-weight: 600;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-unknown .plan-unknown-types {
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.plan-unknown-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-weight: 600;
+  text-shadow: var(--text-shadow);
+}
+
+/* Calendar */
+.plan-assign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
+}
+
+.plan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-field small {
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.plan-assign .plan-button {
+  height: 44px;
+}
+
+.plan-hint,
+.plan-note {
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-shadow: var(--text-shadow);
+}
+
+.plan-calendar-scroll {
+  margin-top: 12px;
+  max-height: max(200px, calc(100vh - 480px));
+}
+
+.plan-calendar-table .plan-col-date {
+  width: 32%;
+}
+
+.plan-calendar-table .plan-col-actions {
+  width: 190px;
+}
+
+.plan-calendar-table td.plan-calendar-type {
+  text-align: left;
+  font-weight: 600;
+}
+
+.plan-calendar-table thead th:nth-child(2) {
+  text-align: left;
+}
+
+.plan-calendar-table tr.is-past {
+  opacity: 0.6;
+}
+
+.plan-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.plan-row-actions .plan-button {
+  height: 30px;
+  padding: 0 12px;
+}
+
+/* Save bar: stays visible at the bottom of the window while scrolling */
+.plan-savebar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 22px;
+  border-radius: 999px;
+}
+
+.plan-save-state {
+  margin-right: auto;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-save-state[data-dirty="true"]::before {
+  content: "●  ";
+  color: var(--warm);
+}
+
+.plan-message {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-weight: 600;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-message[data-kind="error"] {
+  background: rgba(179, 38, 30, 0.45);
+}
+
+/* Dialogs */
+.plan-dialog-text {
+  margin: 0 0 8px;
+  padding: 0;
+  font-weight: 600;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-dialog-list {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-radio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  text-shadow: var(--text-shadow);
+  cursor: pointer;
+}
+
+.plan-radio input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--warm);
+}
+
+.plan-choice-hint {
+  margin: -4px 0 4px 26px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  text-shadow: var(--text-shadow);
+}
+
+.plan-confirm-text {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-shadow: var(--text-shadow);
+}

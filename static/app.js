@@ -591,6 +591,7 @@ async function init() {
   });
   setUpEndModal();
   setUpWeekView();
+  setUpPlanView();
   connectEvents();
   buildMinuteTicks();
   try {

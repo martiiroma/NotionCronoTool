@@ -39,19 +39,33 @@ function diffClass(hours) {
   return hours >= -0.05 ? "is-ahead" : "is-behind";
 }
 
-// ---------- Switching between Home and Week ----------
+// ---------- Switching between Home, Week and Plan configuration ----------
 
-function showView(view) {
-  const isWeek = view === "week";
+let currentView = "home";
+
+async function showView(view) {
+  if (view === currentView) {
+    return;
+  }
+  // Leaving the plan configuration with unsaved changes: ask first (plan-view.js).
+  if (currentView === "plan" && !(await confirmLeavePlan())) {
+    return;
+  }
+  currentView = view;
   setAttr(document.body, "data-view", view); // the CSS adapts the layout to each view
-  setAttr(ui("tab-home"), "aria-selected", String(!isWeek));
-  setAttr(ui("tab-week"), "aria-selected", String(isWeek));
-  setHidden(ui("home-left"), isWeek);
-  setHidden(ui("timer-card"), isWeek);
-  setHidden(ui("week-left"), !isWeek);
-  setHidden(ui("week-card"), !isWeek);
-  if (isWeek) {
+  setAttr(ui("tab-home"), "aria-selected", String(view === "home"));
+  setAttr(ui("tab-week"), "aria-selected", String(view === "week"));
+  setAttr(ui("tab-plan"), "aria-selected", String(view === "plan"));
+  setHidden(ui("home-left"), view !== "home");
+  setHidden(ui("timer-card"), view !== "home");
+  setHidden(ui("week-left"), view !== "week");
+  setHidden(ui("week-card"), view !== "week");
+  setHidden(ui("plan-left"), view !== "plan");
+  if (view === "week") {
     loadWeek(weekStart);
+  }
+  if (view === "plan") {
+    loadPlan();
   }
 }
 
@@ -330,6 +344,7 @@ function selectGroup(name) {
 function setUpWeekView() {
   ui("tab-home").addEventListener("click", () => showView("home"));
   ui("tab-week").addEventListener("click", () => showView("week"));
+  ui("tab-plan").addEventListener("click", () => showView("plan"));
   ui("week-prev").addEventListener("click", () => weekData && loadWeek(weekData.previousStart));
   ui("week-next").addEventListener("click", () => weekData && loadWeek(weekData.nextStart));
   ui("week-today").addEventListener("click", () => loadWeek(""));

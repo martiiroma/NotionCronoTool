@@ -30,6 +30,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
           <span class="visually-hidden">Setmana</span>
         </button>
+        <button id="tab-plan" class="view-tab glass" type="button" role="tab"
+                aria-selected="false" aria-controls="plan-left" title="Configuració del pla setmanal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="visually-hidden">Configuració del pla setmanal</span>
+        </button>
       </nav>
 
       <h1 id="title" class="title">NotionCronoTool</h1>
@@ -76,6 +81,96 @@
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- Plan configuration view (plan-view.js): week types and calendar -->
+      <div id="plan-left" class="plan-left" role="tabpanel" aria-labelledby="tab-plan" hidden>
+        <div class="plan-head">
+          <h2 class="plan-heading">Configuració del pla setmanal</h2>
+          <div class="plan-subtabs" role="tablist" aria-label="Seccions de la configuració">
+            <button id="plan-tab-types" class="plan-subtab" type="button" role="tab"
+                    aria-selected="true" aria-controls="plan-types">Tipus de setmana</button>
+            <button id="plan-tab-calendar" class="plan-subtab" type="button" role="tab"
+                    aria-selected="false" aria-controls="plan-calendar">Calendari</button>
+          </div>
+        </div>
+
+        <p id="plan-message" class="plan-message" role="status" hidden></p>
+
+        <!-- Week types: planned hours per block -->
+        <section id="plan-types" class="plan-panel glass" role="tabpanel" aria-labelledby="plan-tab-types">
+          <div class="plan-toolbar">
+            <div id="plan-type-select" class="glass-select plan-select glass"></div>
+            <span id="plan-default-badge" class="plan-badge" hidden>★ Per defecte</span>
+            <div class="plan-actions">
+              <button id="plan-new" class="plan-button glass" type="button">+ Nou</button>
+              <button id="plan-duplicate" class="plan-button glass" type="button">Duplica</button>
+              <button id="plan-rename" class="plan-button glass" type="button">Canvia el nom</button>
+              <button id="plan-make-default" class="plan-button glass" type="button">Fes-lo per defecte</button>
+              <button id="plan-delete" class="plan-button glass" type="button">Esborra</button>
+            </div>
+          </div>
+
+          <form id="plan-name-form" class="plan-name-form" hidden>
+            <label id="plan-name-label" class="plan-field-label" for="plan-name-input"></label>
+            <input id="plan-name-input" class="plan-input" type="text" maxlength="80" autocomplete="off">
+            <button class="plan-button plan-button-primary glass" type="submit">D'acord</button>
+            <button id="plan-name-cancel" class="plan-button glass" type="button">Cancel·la</button>
+            <p id="plan-name-error" class="plan-error" role="alert"></p>
+          </form>
+
+          <!-- Blocks of the plan that are not options of "Bloc" in Notion -->
+          <div id="plan-unknown" class="plan-unknown" hidden></div>
+
+          <div class="plan-hours-scroll" tabindex="0" aria-label="Hores previstes per bloc">
+            <table class="week-table plan-hours-table">
+              <colgroup><col><col class="plan-col-hours"></colgroup>
+              <thead>
+                <tr><th scope="col">Bloc</th><th scope="col">Hores previstes</th></tr>
+              </thead>
+              <tbody id="plan-hours-body"></tbody>
+            </table>
+          </div>
+          <p id="plan-hours-error" class="plan-error" role="alert"></p>
+          <p id="plan-week-total" class="plan-week-total"></p>
+
+        </section>
+
+        <!-- Calendar: week type of each Monday -->
+        <section id="plan-calendar" class="plan-panel glass" role="tabpanel" aria-labelledby="plan-tab-calendar" hidden>
+          <form id="plan-assign-form" class="plan-assign">
+            <label class="plan-field"><span>Des de</span>
+              <input id="plan-from" class="plan-input" type="date">
+            </label>
+            <label class="plan-field"><span>Fins a <small>(opcional)</small></span>
+              <input id="plan-to" class="plan-input" type="date">
+            </label>
+            <div class="plan-field">
+              <span>Tipus</span>
+              <div id="plan-assign-type" class="glass-select plan-select glass"></div>
+            </div>
+            <button id="plan-assign" class="plan-button plan-button-primary glass" type="submit" disabled>Assigna</button>
+          </form>
+          <p id="plan-assign-hint" class="plan-hint" role="status"></p>
+
+          <div class="plan-calendar-scroll">
+            <table id="plan-calendar-table" class="week-table plan-calendar-table">
+              <colgroup><col class="plan-col-date"><col><col class="plan-col-actions"></colgroup>
+              <thead>
+                <tr><th scope="col">Setmana</th><th scope="col">Tipus</th><th scope="col"><span class="visually-hidden">Accions</span></th></tr>
+              </thead>
+              <tbody id="plan-calendar-body"></tbody>
+            </table>
+          </div>
+          <p id="plan-calendar-note" class="plan-note"></p>
+        </section>
+
+        <div class="plan-savebar glass">
+          <span id="plan-save-state" class="plan-save-state" data-dirty="false">Tot desat</span>
+          <button id="plan-revert" class="plan-button glass" type="button" disabled>Desfés canvis</button>
+          <button id="plan-save" class="modal-button modal-button-primary glass" type="button" disabled>Desa</button>
+        </div>
+        <p id="plan-save-message" class="plan-message" data-kind="error" role="alert" hidden></p>
       </div>
 
       <!-- Home view, left column -->
@@ -261,9 +356,47 @@
     </div>
   </dialog>
 
+  <!-- Plan configuration: "only from this Monday on" or "all weeks" -->
+  <dialog id="plan-dialog" class="end-modal glass" aria-labelledby="plan-dialog-title">
+    <div class="modal-body">
+      <h2 id="plan-dialog-title" class="modal-title">Canvis que afecten setmanes passades</h2>
+      <p class="plan-dialog-text">Aquests canvis afecten tipus que ja s'han fet servir:</p>
+      <ul id="plan-dialog-list" class="plan-dialog-list"></ul>
+      <fieldset class="plan-choice">
+        <legend class="plan-dialog-text">Des de quan s'apliquen?</legend>
+        <label class="plan-radio">
+          <input id="plan-apply-from" type="radio" name="plan-apply" value="from" checked>
+          Només a partir de la setmana del
+          <input id="plan-dialog-from" class="plan-input" type="date" aria-label="Data a partir de la qual s'apliquen els canvis">
+        </label>
+        <p id="plan-dialog-hint" class="plan-choice-hint"></p>
+        <label class="plan-radio">
+          <input id="plan-apply-all" type="radio" name="plan-apply" value="all">
+          A totes les setmanes, també les passades
+        </label>
+      </fieldset>
+      <div class="modal-actions">
+        <button id="plan-dialog-save" class="modal-button modal-button-primary glass" type="button">Desa</button>
+        <button id="plan-dialog-cancel" class="modal-button glass" type="button">Cancel·la</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Plan configuration: yes/no confirmation -->
+  <dialog id="plan-confirm" class="end-modal glass" aria-labelledby="plan-confirm-text">
+    <div class="modal-body">
+      <p id="plan-confirm-text" class="plan-confirm-text"></p>
+      <div class="modal-actions">
+        <button id="plan-confirm-yes" class="modal-button modal-button-danger glass" type="button"></button>
+        <button id="plan-confirm-no" class="modal-button glass" type="button">No</button>
+      </div>
+    </div>
+  </dialog>
+
   <script src="{{ url_for('static', filename='glass-select.js') }}"></script>
   <script src="{{ url_for('static', filename='end-modal.js') }}"></script>
   <script src="{{ url_for('static', filename='week-view.js') }}"></script>
+  <script src="{{ url_for('static', filename='plan-view.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
