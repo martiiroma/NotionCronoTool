@@ -11,7 +11,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from plan_config import load_plan, normalize_plan, week_type_for
+from plan_config import floors_for, load_plan, normalize_plan, week_type_for
 from plan_editor import (
     PlanConflict,
     PlanInvalid,
@@ -46,6 +46,7 @@ def sample_plan() -> dict:
             "Setmana tipus": {"PM": 10, "Python": 4, "SQL": 3},
             "Curs": {"PM": 6, "Python": 1, "SQL": 0, "Formació": 16},
         },
+        "floors": {},
         "calendar": {"2026-11-30": "Curs", "2027-01-04": "Curs"},
         "default_history": {},
     }
@@ -82,6 +83,49 @@ class WeekTypeTests(unittest.TestCase):
         self.assertEqual(week_type_for(plan, date(2026, 11, 23)), "Antiga")
         self.assertEqual(week_type_for(plan, date(2026, 12, 14)), "Setmana tipus")
         self.assertEqual(week_type_for(plan, date(2026, 11, 30)), "Curs")  # the calendar wins
+
+
+class FloorTests(unittest.TestCase):
+    def test_own_floor_or_general_floor(self):
+        plan = sample_plan()
+        plan["floors"] = {"Curs": {"PM": 0}}
+        self.assertEqual(floors_for(plan, "Curs"), {"PM": 0, "Dades": 8})
+        self.assertEqual(floors_for(plan, "Setmana tipus"), {"PM": 10, "Dades": 8})
+
+    def test_group_without_floor(self):
+        plan = sample_plan()
+        plan["groups"]["Altres grups"] = {"blocks": []}
+        self.assertIsNone(floors_for(plan, "Curs")["Altres grups"])
+
+    def test_floor_errors(self):
+        plan = sample_plan()
+        plan["floors"] = {"Curs": {"PM": -1, "No existeix": 2}, "Tipus fantasma": {"PM": 1}}
+        errors = " ".join(validate_plan(plan))
+        self.assertIn("igual o més gran que 0", errors)
+        self.assertIn("«No existeix»", errors)
+        self.assertIn("«Tipus fantasma» no existeix", errors)
+
+    def test_round_trip_with_floors(self):
+        plan = sample_plan()
+        plan["floors"] = {"Curs": {"PM": 0, "Dades": 2.5}}
+        self.assertEqual(normalize_plan(tomllib.loads(to_toml(plan))), plan)
+
+    def test_empty_floors_from_the_page_are_dropped(self):
+        saved = sample_plan()
+        sent = copy.deepcopy(saved)
+        sent["floors"] = {"Curs": {}, "Setmana tipus": {"PM": 9}}
+        self.assertEqual(plan_from_page(sent, saved)["floors"], {"Setmana tipus": {"PM": 9}})
+
+    def test_apply_from_keeps_old_floors(self):
+        saved = sample_plan()
+        saved["floors"] = {"Curs": {"PM": 4}}
+        edited = copy.deepcopy(saved)
+        edited["floors"]["Curs"]["PM"] = 0
+        plan = apply_from(saved, edited, "Curs", "Curs", date(2026, 12, 14))
+        copy_name = "Curs (fins al 13/12/2026)"
+        self.assertEqual(plan["floors"][copy_name], {"PM": 4})
+        self.assertEqual(plan["floors"]["Curs"], {"PM": 0})
+        self.assertEqual(validate_plan(plan), [])
 
 
 class WriterTests(unittest.TestCase):

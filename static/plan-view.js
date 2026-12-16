@@ -18,7 +18,7 @@ let typeOrigins = {};       // draft type name -> name of the saved type it come
 let currentType = "";
 let planSection = "types";
 let nameFormMode = "";      // "new", "duplicate" or "rename" while the name form is open
-let invalidHours = new Set(); // blocks of the current type whose field is not a valid number
+let invalidHours = new Set(); // fields of the current type that are not a valid number ("block" or "floor:group")
 let typeSelect = null;
 let assignTypeSelect = null;
 const moveSelects = {};     // one "move the hours to…" dropdown per unknown block
@@ -263,9 +263,14 @@ function renderHoursTable() {
   for (const group of tableGroups()) {
     const groupRow = element("tr", "is-group");
     groupRow.append(element("th", "", group.name));
-    const total = element("td", "plan-group-total");
+    const cell = element("td", "plan-group-cell");
+    const total = element("span", "plan-group-total");
     total.dataset.group = group.name;
-    groupRow.append(total);
+    cell.append(total);
+    if (group.name in planDraft.groups) {
+      cell.append(floorField(group.name));
+    }
+    groupRow.append(cell);
     body.append(groupRow);
 
     for (const block of group.blocks) {
@@ -288,6 +293,61 @@ function renderHoursTable() {
   renderTotals();
 }
 
+// "terra [  ]": empty = the group's general floor (shown in grey inside the box).
+function floorField(groupName) {
+  const label = element("label", "plan-floor-field");
+  label.append(element("span", "", "terra"));
+  const input = element("input", "plan-input plan-floor-input");
+  input.type = "text";
+  input.inputMode = "decimal";
+  const general = planDraft.groups[groupName].floor;
+  input.placeholder = typeof general === "number" ? hoursFieldText(general) : "—";
+  input.value = hoursFieldText((planDraft.floors[currentType] || {})[groupName]);
+  input.title = "Buit: fa servir el terra general del grup.";
+  input.setAttribute("aria-label", `Terra de ${groupName} per a aquest tipus (buit: el general)`);
+  input.addEventListener("input", () => onFloorInput(groupName, input));
+  label.append(input, element("span", "", "h"));
+  return label;
+}
+
+function onFloorInput(groupName, input) {
+  const value = parseHoursField(input.value);
+  const key = `floor:${groupName}`;
+  if (Number.isNaN(value)) {
+    invalidHours.add(key);
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    invalidHours.delete(key);
+    input.removeAttribute("aria-invalid");
+    const floors = planDraft.floors[currentType] || {};
+    if (value === null) {
+      delete floors[groupName];
+    } else {
+      floors[groupName] = value;
+    }
+    if (Object.keys(floors).length > 0) {
+      planDraft.floors[currentType] = floors;
+    } else {
+      delete planDraft.floors[currentType];
+    }
+  }
+  showInvalidMessage();
+  renderTotals();
+  renderSaveBar();
+}
+
+// The floor of a group for the current type: its own one or the general one.
+function effectiveFloor(groupName) {
+  const own = (planDraft.floors[currentType] || {})[groupName];
+  return own !== undefined ? own : planDraft.groups[groupName]?.floor;
+}
+
+function showInvalidMessage() {
+  setText("plan-hours-error", invalidHours.size
+    ? "Hi ha hores o terres que no són un número (per exemple, 1,5). Corregeix-los per poder desar."
+    : "");
+}
+
 function onHoursInput(block, input) {
   const value = parseHoursField(input.value);
   const hours = planDraft.week_types[currentType];
@@ -303,9 +363,7 @@ function onHoursInput(block, input) {
       hours[block] = value;
     }
   }
-  setText("plan-hours-error", invalidHours.size
-    ? "Hi ha hores que no són un número (per exemple, 1,5). Corregeix-les per poder desar."
-    : "");
+  showInvalidMessage();
   renderTotals();
   renderSaveBar();
 }
@@ -313,14 +371,14 @@ function onHoursInput(block, input) {
 function renderTotals() {
   const hours = planDraft.week_types[currentType] || {};
   for (const group of tableGroups()) {
-    const cell = ui("plan-hours-body").querySelector(`td[data-group="${CSS.escape(group.name)}"]`);
+    const cell = ui("plan-hours-body").querySelector(`span[data-group="${CSS.escape(group.name)}"]`);
     if (!cell) {
       continue;
     }
     const total = sumHours(group.blocks.map((block) => hours[block] || 0));
-    const hasFloor = typeof group.floor === "number";
-    cell.textContent = hasFloor ? `${planHours(total)} · terra ${planHours(group.floor)}` : planHours(total);
-    cell.classList.toggle("is-behind", hasFloor && total < group.floor);
+    const floor = effectiveFloor(group.name);
+    cell.textContent = `Total ${planHours(total)}`;
+    cell.classList.toggle("is-behind", typeof floor === "number" && total < floor);
   }
   const weekTotal = sumHours(Object.values(hours));
   setText("plan-week-total", `Total de la setmana: ${planHours(weekTotal)}`);
@@ -368,6 +426,9 @@ function submitNameForm() {
     planDraft.week_types[name] = {};
   } else if (nameFormMode === "duplicate") {
     planDraft.week_types[name] = clonePlan(planDraft.week_types[currentType]);
+    if (planDraft.floors[currentType]) {
+      planDraft.floors[name] = clonePlan(planDraft.floors[currentType]);
+    }
   } else if (!unchangedRename) {
     renameType(currentType, name);
   }
@@ -382,6 +443,10 @@ function submitNameForm() {
 function renameType(oldName, newName) {
   planDraft.week_types = Object.fromEntries(
     Object.entries(planDraft.week_types).map(([name, hours]) => [name === oldName ? newName : name, hours]));
+  if (planDraft.floors[oldName]) {
+    planDraft.floors[newName] = planDraft.floors[oldName];
+    delete planDraft.floors[oldName];
+  }
   for (const section of [planDraft.calendar, planDraft.default_history]) {
     for (const [week, name] of Object.entries(section)) {
       if (name === oldName) {
@@ -419,6 +484,7 @@ async function deleteType() {
     return;
   }
   delete planDraft.week_types[name];
+  delete planDraft.floors[name];
   for (const section of [planDraft.calendar, planDraft.default_history]) {
     for (const [week, type] of Object.entries(section)) {
       if (type === name) {
@@ -633,12 +699,14 @@ function removeAssignment(week) {
 
 // ---------- Saving ----------
 
-// Week types whose hours changed and that some past week was using.
+// Week types whose hours or floors changed and that some past week was using.
 function changesAffectingPastWeeks(fromMonday) {
   const changes = [];
   for (const [name, origin] of Object.entries(typeOrigins)) {
     const before = planSaved.week_types[origin];
-    if (before && !sameHours(planDraft.week_types[name], before) && wasUsedBefore(origin, fromMonday)) {
+    const changed = before && (!sameHours(planDraft.week_types[name], before)
+      || stableJson(planDraft.floors[name] || {}) !== stableJson(planSaved.floors[origin] || {}));
+    if (changed && wasUsedBefore(origin, fromMonday)) {
       changes.push({ previous: origin, current: name });
     }
   }
@@ -749,8 +817,8 @@ function askPlanConfirm(text, yesLabel) {
 // null for all weeks, or undefined if cancelled.
 function askWhenChangesApply(changes, defaultChanged, today) {
   const items = changes.map((change) => change.previous === change.current
-    ? `Hores de «${change.current}»`
-    : `Hores de «${change.current}» (abans «${change.previous}»)`);
+    ? `Hores o terres de «${change.current}»`
+    : `Hores o terres de «${change.current}» (abans «${change.previous}»)`);
   if (defaultChanged) {
     items.push(`Tipus per defecte: ara és «${planDraft.plan.default_week_type}»`);
   }

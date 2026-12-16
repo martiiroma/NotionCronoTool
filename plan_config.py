@@ -1,7 +1,8 @@
 """Read the user's settings from config/plan.toml.
 
 Two layouts are understood:
-- current (phase 6): [plan], [week_types], [calendar] and, optionally, [default_history];
+- current (phase 6): [plan], [week_types], [calendar] and, optionally,
+  [floors] (a floor per week type) and [default_history];
 - v1: [weeks.default] plus special weeks named by their Monday.
 A v1 file is converted in memory only. It is rewritten in the current layout
 the first time the user saves from the configuration tab.
@@ -34,6 +35,7 @@ def normalize_plan(raw: dict) -> dict:
         "plan": {"default_week_type": raw.get("plan", {}).get("default_week_type", "")},
         "groups": raw.get("groups", {}),
         "week_types": raw["week_types"],
+        "floors": raw.get("floors", {}),
         "calendar": raw.get("calendar", {}),
         "default_history": raw.get("default_history", {}),
     }
@@ -56,6 +58,7 @@ def convert_v1(raw: dict) -> dict:
         "plan": {"default_week_type": DEFAULT_TYPE_NAME},
         "groups": raw.get("groups", {}),
         "week_types": week_types,
+        "floors": {},
         "calendar": calendar,
         "default_history": {},
     }
@@ -101,3 +104,18 @@ def get_week_plan(monday: date) -> tuple[str, dict[str, float]]:
 def get_groups() -> dict[str, dict]:
     """Return the groups, e.g. {"PM": {"blocks": [...], "floor": 10}}."""
     return load_plan()["groups"]
+
+
+def floors_for(plan: dict, type_name: str) -> dict[str, float | None]:
+    """The weekly minimum of each group for a week type.
+
+    A type can have its own floor for a group ([floors]); otherwise the
+    group's general floor applies (None if the group has no floor).
+    """
+    own = plan["floors"].get(type_name, {})
+    return {name: own.get(name, group.get("floor")) for name, group in plan["groups"].items()}
+
+
+def get_week_floors(type_name: str) -> dict[str, float | None]:
+    """The floors that apply to a week of this type."""
+    return floors_for(load_plan(), type_name)

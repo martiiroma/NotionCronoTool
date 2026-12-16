@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import date, datetime, time, timedelta
 
 from notion_api import list_week_sessions
-from plan_config import get_groups, get_week_plan
+from plan_config import get_groups, get_week_floors, get_week_plan
 
 OTHERS_GROUP = "Altres"
 MONTHS = ["gen.", "febr.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."]
@@ -39,7 +39,7 @@ def build_week_report(any_day: date) -> dict:
         "isCurrentWeek": monday == monday_of(date.today()),
         "rangeLabel": _range_label(monday, next_monday - timedelta(days=1)),
         "weekType": week_type,
-        "groups": _build_groups(blocks, planned, actual, feelings),
+        "groups": _build_groups(blocks, planned, actual, feelings, get_week_floors(week_type)),
         "incompleteRows": incomplete,
     }
 
@@ -78,15 +78,18 @@ def _all_blocks(notion_blocks: list[str], planned: dict, actual: dict) -> list[s
     return blocks
 
 
-def _build_groups(blocks: list[str], planned: dict, actual: dict, feelings: dict) -> list[dict]:
-    """Groups in this order: those of plan.toml (PM, Dades), then "Altres"."""
+def _build_groups(blocks: list[str], planned: dict, actual: dict, feelings: dict, floors: dict) -> list[dict]:
+    """Groups in this order: those of plan.toml (PM, Dades), then "Altres".
+
+    floors: the floor of each group for this week's type.
+    """
     config_groups = get_groups()
     grouped = {block for group in config_groups.values() for block in group["blocks"]}
 
     groups = []
     for name, group in config_groups.items():
         members = [block for block in blocks if block in group["blocks"]]
-        groups.append(_group(name, group.get("floor"), members, planned, actual, feelings))
+        groups.append(_group(name, floors.get(name), members, planned, actual, feelings))
     others = [block for block in blocks if block not in grouped]
     groups.append(_group(OTHERS_GROUP, None, others, planned, actual, feelings))
     return groups

@@ -56,6 +56,7 @@ def plan_from_page(data: dict, saved: dict) -> dict:
     for group in plan["groups"].values():
         if group.get("floor") is None:
             group.pop("floor", None)
+    plan["floors"] = {name: floors for name, floors in plan["floors"].items() if floors}
     return plan
 
 
@@ -65,6 +66,7 @@ def validate_plan(plan: dict) -> list[str]:
     """Return the errors that prevent saving (in Catalan). Empty list: all good."""
     errors = []
     errors += _week_type_errors(plan)
+    errors += _floor_errors(plan)
     errors += _date_errors(plan, "calendar", "Calendari")
     errors += _date_errors(plan, "default_history", "Historial del tipus per defecte")
     errors += _group_errors(plan)
@@ -87,6 +89,20 @@ def _week_type_errors(plan: dict) -> list[str]:
                 errors.append(f"«{name}»: les hores de «{block}» han de ser un número igual o més gran que 0.")
         if all(_is_hours(value) for value in hours.values()) and sum(hours.values()) > HOURS_IN_A_WEEK:
             errors.append(f"«{name}»: el total passa de {HOURS_IN_A_WEEK} h, les hores d'una setmana.")
+    return errors
+
+
+def _floor_errors(plan: dict) -> list[str]:
+    """Floors of a week type: the type and the group must exist; the floor is >= 0."""
+    errors = []
+    for type_name, floors in plan["floors"].items():
+        if type_name not in plan["week_types"]:
+            errors.append(f"Terres: el tipus «{type_name}» no existeix.")
+        for group, value in floors.items():
+            if group not in plan["groups"]:
+                errors.append(f"«{type_name}»: el grup «{group}» del terra no existeix.")
+            if not _is_hours(value):
+                errors.append(f"«{type_name}»: el terra de «{group}» ha de ser un número igual o més gran que 0.")
     return errors
 
 
@@ -146,7 +162,7 @@ def unknown_blocks(plan: dict, notion_blocks: list[str]) -> list[str]:
 # ---------- "Apply the changes only from this Monday on" ----------
 
 def apply_from(saved: dict, edited: dict, previous: str, current: str, monday: date) -> dict:
-    """Keep the saved hours of a week type for the weeks before `monday`.
+    """Keep the saved hours (and floors) of a week type for the weeks before `monday`.
 
     saved: the plan as it is on disk. edited: the plan the user wants to save.
     previous / current: the type's name in each (the same unless renamed).
@@ -177,6 +193,9 @@ def apply_from(saved: dict, edited: dict, previous: str, current: str, monday: d
 
     if used:
         plan["week_types"][copy_name] = dict(old_hours)
+        old_floors = saved["floors"].get(previous)
+        if old_floors:
+            plan["floors"][copy_name] = dict(old_floors)
     return plan
 
 
@@ -238,6 +257,13 @@ def to_toml(plan: dict) -> str:
     for name, hours in plan["week_types"].items():
         lines += ["", f"[week_types.{_key(name)}]"]
         lines += [f"{_key(block, always_quote=True)} = {_value(value)}" for block, value in hours.items()]
+
+    own_floors = {name: floors for name, floors in plan["floors"].items() if floors}
+    if own_floors:
+        lines += ["", "", "# ---------- Floors of a week type (instead of the group's general floor) ----------"]
+        for name, floors in own_floors.items():
+            lines += ["", f"[floors.{_key(name)}]"]
+            lines += [f"{_key(group, always_quote=True)} = {_value(value)}" for group, value in floors.items()]
 
     lines += ["", "", "# ---------- Calendar: week type for a given Monday (YYYY-MM-DD) ----------", "[calendar]"]
     lines += [f"{_key(week, always_quote=True)} = {_value(name)}" for week, name in sorted(plan["calendar"].items())]
