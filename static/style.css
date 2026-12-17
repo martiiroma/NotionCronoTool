@@ -1324,6 +1324,27 @@ body[data-view="week"] .week-card {
   z-index: 50;
 }
 
+/* ---------- "The tool was updated" banner ---------- */
+
+.update-banner {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 10px 12px 10px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-shadow: var(--text-shadow);
+  background: rgba(20, 30, 40, 0.6);
+}
+
 /* ---------- Footer ---------- */
 
 .footer {

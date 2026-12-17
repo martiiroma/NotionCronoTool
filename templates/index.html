@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 </head>
-<body data-status="idle" data-view="home">
+<body data-status="idle" data-view="home" data-version="{{ page_version }}">
   <!-- Background: looping video (if configured) over a mountain gradient -->
   <video id="bg-video" class="bg-video" muted loop playsinline hidden></video>
   <div class="scrim" aria-hidden="true"></div>
@@ -347,6 +347,12 @@
     <span id="queue-status" class="queue-status glass" hidden></span>
   </footer>
 
+  <!-- Shown when the tool was updated while this page was open -->
+  <div id="update-banner" class="update-banner glass" role="status" hidden>
+    <span>L'eina s'ha actualitzat: recarrega la pàgina per fer servir la versió nova.</span>
+    <button id="update-reload" class="plan-button plan-button-primary glass" type="button">Recarrega</button>
+  </div>
+
   <!-- Short confirmation message after sending or discarding -->
   <div id="toast" class="toast glass" role="status" hidden></div>
 
@@ -430,10 +436,10 @@
     </div>
   </dialog>
 
-  <script src="{{ url_for('static', filename='glass-select.js') }}"></script>
-  <script src="{{ url_for('static', filename='end-modal.js') }}"></script>
-  <script src="{{ url_for('static', filename='week-view.js') }}"></script>
-  <script src="{{ url_for('static', filename='plan-view.js') }}"></script>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ asset_url('glass-select.js') }}"></script>
+  <script src="{{ asset_url('end-modal.js') }}"></script>
+  <script src="{{ asset_url('week-view.js') }}"></script>
+  <script src="{{ asset_url('plan-view.js') }}"></script>
+  <script src="{{ asset_url('app.js') }}"></script>
 </body>
 </html>

@@ -71,6 +71,19 @@ async function showView(view) {
   if (view === "plan") {
     loadPlan();
   }
+  checkForUpdate();
+}
+
+// ---------- Was the tool updated while this page was open? ----------
+
+async function checkForUpdate() {
+  try {
+    const response = await fetch("/api/version");
+    const { version } = await response.json();
+    setHidden(ui("update-banner"), version === document.body.dataset.version);
+  } catch {
+    // The server is not answering: the other messages of the page already say so.
+  }
 }
 
 // ---------- Loading a week ----------
@@ -378,4 +391,11 @@ function setUpWeekView() {
   ui("week-prev").addEventListener("click", () => weekData && loadWeek(weekData.previousStart));
   ui("week-next").addEventListener("click", () => weekData && loadWeek(weekData.nextStart));
   ui("week-today").addEventListener("click", () => loadWeek(""));
+  ui("update-reload").addEventListener("click", () => window.location.reload());
+  // Coming back to the tab (e.g. the next day) is the usual moment to notice an update.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      checkForUpdate();
+    }
+  });
 }

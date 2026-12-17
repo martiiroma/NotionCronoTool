@@ -5,9 +5,10 @@ Serves the stopwatch page and small JSON endpoints that the page calls.
 
 import os
 from datetime import date
+from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, url_for
 
 from notion_api import NotionError, get_block_options, get_data_source, list_open_tasks
 from plan_config import get_ui_config
@@ -30,6 +31,46 @@ load_dotenv()
 app = Flask(__name__)
 # Keep the order of the plan (groups, week types) in the JSON answers.
 app.json.sort_keys = False
+
+# Folders with the files of the page (code, styles, template).
+PAGE_FOLDERS = [Path(app.root_path) / "static", Path(app.root_path) / "templates"]
+
+
+# ---------- Versions of the page files ----------
+# A browser can keep an old copy of the page files. Each file is asked for with
+# its version (?v=...), so after an update a reload always gets the new one.
+
+def file_version(filename: str) -> str:
+    """Version of one file of static/: the moment it was last changed."""
+    return str(int((Path(app.static_folder) / filename).stat().st_mtime))
+
+
+def page_version() -> str:
+    """Version of the whole page: the most recent change in static/ or templates/.
+
+    Background videos (static/media) are left out: they do not change the code.
+    """
+    newest = 0.0
+    for folder in PAGE_FOLDERS:
+        for path in folder.rglob("*"):
+            if path.is_file() and "media" not in path.relative_to(folder).parts:
+                newest = max(newest, path.stat().st_mtime)
+    return str(int(newest))
+
+
+@app.context_processor
+def page_helpers():
+    """asset_url('app.js') -> /static/app.js?v=..., and the page version, for the template."""
+    return {
+        "asset_url": lambda filename: url_for("static", filename=filename, v=file_version(filename)),
+        "page_version": page_version(),
+    }
+
+
+@app.route("/api/version")
+def version():
+    """The page compares this with the version it was loaded with, to warn about updates."""
+    return jsonify(version=page_version())
 
 
 @app.route("/")
