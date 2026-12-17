@@ -92,6 +92,8 @@
                     aria-selected="true" aria-controls="plan-types">Tipus de setmana</button>
             <button id="plan-tab-calendar" class="plan-subtab" type="button" role="tab"
                     aria-selected="false" aria-controls="plan-calendar">Calendari</button>
+            <button id="plan-tab-groups" class="plan-subtab" type="button" role="tab"
+                    aria-selected="false" aria-controls="plan-groups">Grups</button>
           </div>
         </div>
 
@@ -165,6 +167,44 @@
           <p id="plan-calendar-note" class="plan-note"></p>
         </section>
 
+        <!-- Groups: name, order, general floor and the blocks of each one -->
+        <section id="plan-groups" class="plan-panel glass" role="tabpanel" aria-labelledby="plan-tab-groups" hidden>
+          <div class="plan-toolbar">
+            <p class="plan-hint plan-hint-inline">L'ordre dels grups és el de les pestanyes de l'esfera. «Altres» recull els blocs sense grup i sempre va al final.</p>
+            <div class="plan-actions">
+              <button id="plan-group-new" class="plan-button glass" type="button">+ Grup nou</button>
+            </div>
+          </div>
+
+          <form id="plan-group-form" class="plan-name-form" hidden>
+            <label id="plan-group-label" class="plan-field-label" for="plan-group-input"></label>
+            <input id="plan-group-input" class="plan-input" type="text" maxlength="40" autocomplete="off">
+            <button class="plan-button plan-button-primary glass" type="submit">D'acord</button>
+            <button id="plan-group-cancel" class="plan-button glass" type="button">Cancel·la</button>
+            <p id="plan-group-error" class="plan-error" role="alert"></p>
+          </form>
+
+          <table class="week-table plan-groups-table">
+            <colgroup><col><col class="plan-col-floor"><col class="plan-col-group-actions"></colgroup>
+            <thead>
+              <tr><th scope="col">Grup</th><th scope="col">Terra general</th><th scope="col"><span class="visually-hidden">Accions</span></th></tr>
+            </thead>
+            <tbody id="plan-groups-body"></tbody>
+          </table>
+          <p id="plan-groups-error" class="plan-error" role="alert"></p>
+
+          <h3 class="plan-subheading">Bloc → grup</h3>
+          <div class="plan-groups-scroll" tabindex="0" aria-label="Grup de cada bloc">
+            <table class="week-table plan-blocks-table">
+              <colgroup><col><col class="plan-col-block-group"></colgroup>
+              <thead>
+                <tr><th scope="col">Bloc</th><th scope="col">Grup</th></tr>
+              </thead>
+              <tbody id="plan-blocks-body"></tbody>
+            </table>
+          </div>
+        </section>
+
         <div class="plan-savebar glass">
           <span id="plan-save-state" class="plan-save-state" data-dirty="false">Tot desat</span>
           <button id="plan-revert" class="plan-button glass" type="button" disabled>Desfés canvis</button>
@@ -230,11 +270,8 @@
       </svg>
       <div id="week-tooltip" class="week-tooltip" role="tooltip" hidden></div>
 
-      <div class="group-tabs" role="tablist" aria-label="Grups">
-        <button class="group-tab" type="button" role="tab" data-group="PM" aria-selected="true">PM</button>
-        <button class="group-tab" type="button" role="tab" data-group="Dades" aria-selected="false">Dades</button>
-        <button class="group-tab" type="button" role="tab" data-group="Altres" aria-selected="false">Altres</button>
-      </div>
+      <!-- One tab per group of the plan, built by week-view.js -->
+      <div id="group-tabs" class="group-tabs" role="tablist" aria-label="Grups"></div>
 
       <div class="dial-key" aria-hidden="true">
         <span class="dial-key-item"><span class="dial-key-swatch is-planned"></span>Previst</span>

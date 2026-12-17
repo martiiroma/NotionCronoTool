@@ -128,6 +128,18 @@ class FloorTests(unittest.TestCase):
         self.assertEqual(validate_plan(plan), [])
 
 
+class GroupChangeTests(unittest.TestCase):
+    def test_apply_from_skips_floors_of_deleted_groups(self):
+        saved = sample_plan()
+        saved["floors"] = {"Curs": {"PM": 4, "Dades": 1}}
+        edited = copy.deepcopy(saved)
+        del edited["groups"]["Dades"]
+        edited["floors"] = {"Curs": {"PM": 0}}
+        plan = apply_from(saved, edited, "Curs", "Curs", date(2026, 12, 14))
+        self.assertEqual(plan["floors"]["Curs (fins al 13/12/2026)"], {"PM": 4})
+        self.assertEqual(validate_plan(plan), [])
+
+
 class WriterTests(unittest.TestCase):
     def test_round_trip(self):
         plan = sample_plan()
@@ -179,6 +191,11 @@ class ValidationTests(unittest.TestCase):
         plan = sample_plan()
         plan["groups"]["PM"]["blocks"].append("Python")
         self.assert_error(plan, "dos grups")
+
+    def test_others_is_reserved(self):
+        plan = sample_plan()
+        plan["groups"]["altres"] = {"blocks": []}
+        self.assert_error(plan, "reservat")
 
     def test_unknown_blocks(self):
         plan = sample_plan()

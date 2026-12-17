@@ -126,7 +126,7 @@ Fins ara, canviar les hores previstes volia dir editar `config/plan.toml` a mà 
 - [ ] **Terra per tipus:** cada tipus pot tenir un terra propi per a cada grup (per exemple, PM 0 h en una setmana de vacances). Si el deixo buit, fa servir el terra general del grup. La vista Setmana fa servir el terra del tipus de la setmana.
 - [ ] **Canvis a partir d'una data:** si deso canvis (d'hores o de terres) d'un tipus que ja s'ha fet servir en setmanes passades, l'eina em pregunta si s'apliquen a totes les setmanes o només a partir d'un dilluns (per defecte, el de la setmana actual). En el segon cas, guarda les hores anteriors en una còpia («Nom (fins al dd/mm/aaaa)») i l'assigna a les setmanes passades que feien servir el tipus, de manera que el seu previst no canvia.
 - [ ] **Calendari:** assigno un tipus a un dilluns concret o a un interval de dilluns (de… a…) i veig la llista de setmanes assignades. Puc canviar o treure una assignació. Les setmanes sense assignació fan servir el tipus per defecte. Si esborro un tipus assignat, l'eina m'avisa i aquelles setmanes tornen al tipus per defecte.
-- [ ] **Grups:** puc crear-ne, canviar-los el nom, esborrar-los, fixar-ne el terra i assignar-hi blocs. Cada bloc és com a màxim a un grup; els que no en tenen surten a «Altres».
+- [ ] **Grups:** puc crear-ne, canviar-los el nom, esborrar-los, canviar-ne l'ordre, fixar-ne el terra general i assignar-hi blocs. Cada bloc és com a màxim a un grup; els que no en tenen surten a «Altres», un nom reservat. Si esborro un grup, els seus blocs passen a «Altres»; si li canvio el nom, els terres propis dels tipus el segueixen.
 - [ ] Si el pla fa servir un bloc que no existeix a Notion, l'eina ho marca i em deixa passar-ne les hores a un bloc existent o esborrar-lo.
 - [ ] Els canvis només es desen en prémer «Desa». Si surto de la pestanya amb canvis sense desar, l'eina m'avisa.
 - [ ] Abans de desar, l'eina guarda una còpia de la versió anterior a `config/plan.backup.toml`. Si `plan.toml` ha canviat fora de l'eina mentre tenia la pestanya oberta, no el sobreescriu i m'avisa.
@@ -228,6 +228,7 @@ default_week_type = "Setmana tipus"
 6. Per provar el límit de 3 h a la fase 1, es pot reduir temporalment a la configuració (per exemple, a 1 minut).
 7. *(Fase 6)* Canviar les hores d'un tipus de setmana canvia el previst de totes les setmanes que el fan servir, **llevat que** en desar triï «només a partir d'un dilluns»: llavors les setmanes anteriors conserven el previst que tenien (HU9).
 8. *(Fase 6)* La configuració s'edita des d'una sola pestanya alhora. Si el fitxer canvia per una altra via, l'eina no el sobreescriu (HU9).
+9. *(Fase 6)* Els grups (quins blocs hi ha a cada grup, l'ordre i el terra general) són comuns a totes les setmanes, també les passades: no s'hi aplica «només a partir d'un dilluns». Les hores de cada bloc no canvien; només com s'agrupen.
 
 ## 9. Registre de canvis
 

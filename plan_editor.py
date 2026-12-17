@@ -16,6 +16,7 @@ from pathlib import Path
 from plan_config import CONFIG_PATH, normalize_plan
 
 BACKUP_NAME = "plan.backup.toml"
+OTHERS_GROUP = "Altres"  # shown by the weekly view for blocks in no group: reserved
 HOURS_IN_A_WEEK = 168
 BARE_KEY = re.compile(r"^[A-Za-z0-9_-]+$")
 
@@ -122,6 +123,11 @@ def _group_errors(plan: dict) -> list[str]:
     for name, group in plan["groups"].items():
         if not name.strip():
             errors.append("Un grup no té nom.")
+        if name.strip().casefold() == OTHERS_GROUP.casefold():
+            errors.append(f"El nom «{OTHERS_GROUP}» està reservat per als blocs sense grup.")
+        if not isinstance(group.get("blocks", []), list):
+            errors.append(f"Grup «{name}»: la llista de blocs no és vàlida.")
+            continue
         floor = group.get("floor")
         if floor is not None and not _is_hours(floor):
             errors.append(f"Grup «{name}»: el terra ha de ser un número igual o més gran que 0.")
@@ -193,9 +199,11 @@ def apply_from(saved: dict, edited: dict, previous: str, current: str, monday: d
 
     if used:
         plan["week_types"][copy_name] = dict(old_hours)
-        old_floors = saved["floors"].get(previous)
+        # Only the floors of groups that still exist (a group may have been renamed or deleted).
+        old_floors = {group: value for group, value in saved["floors"].get(previous, {}).items()
+                      if group in plan["groups"]}
         if old_floors:
-            plan["floors"][copy_name] = dict(old_floors)
+            plan["floors"][copy_name] = old_floors
     return plan
 
 

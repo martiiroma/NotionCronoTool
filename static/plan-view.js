@@ -1,9 +1,10 @@
 // NotionCronoTool - "Configuració del pla setmanal" tab.
 //
 // The page edits a copy of config/plan.toml (the "draft") and sends it to the
-// server only when the user presses "Desa". Two sections:
-// - Tipus de setmana: planned hours per block for each named week type;
-// - Calendari: which week type each Monday uses.
+// server only when the user presses "Desa". Three sections:
+// - Tipus de setmana: planned hours (and own floors) for each named week type;
+// - Calendari: which week type each Monday uses;
+// - Grups: the groups of the weekly view, their order, general floor and blocks.
 // Uses ui, setText, setAttr, setHidden, showToast (app.js) and createGlassSelect.
 
 const MAX_RANGE_WEEKS = 104; // longest interval assigned at once (two years)
@@ -19,9 +20,12 @@ let currentType = "";
 let planSection = "types";
 let nameFormMode = "";      // "new", "duplicate" or "rename" while the name form is open
 let invalidHours = new Set(); // fields of the current type that are not a valid number ("block" or "floor:group")
+let invalidGroupFloors = new Set(); // groups whose general floor field is not a valid number
+let groupFormMode = null;   // { mode: "new" } or { mode: "rename", group } while the group form is open
 let typeSelect = null;
 let assignTypeSelect = null;
 const moveSelects = {};     // one "move the hours to…" dropdown per unknown block
+const blockGroupSelects = {}; // one "group of this block" dropdown per block
 
 // ---------- Small helpers ----------
 
@@ -167,7 +171,9 @@ function acceptPlan(plan, fingerprint) {
     currentType = planDraft.plan.default_week_type;
   }
   nameFormMode = "";
+  groupFormMode = null;
   invalidHours = new Set();
+  invalidGroupFloors = new Set();
 }
 
 function blocksUsedInPlan(plan) {
@@ -197,15 +203,16 @@ function renderPlan() {
   renderPlanSections();
   renderTypes();
   renderCalendar();
+  renderGroups();
   renderSaveBar();
 }
 
 function renderPlanSections() {
-  const isTypes = planSection === "types";
-  setAttr(ui("plan-tab-types"), "aria-selected", String(isTypes));
-  setAttr(ui("plan-tab-calendar"), "aria-selected", String(!isTypes));
-  setHidden(ui("plan-types"), !isTypes);
-  setHidden(ui("plan-calendar"), isTypes);
+  for (const section of ["types", "calendar", "groups"]) {
+    const isOpen = planSection === section;
+    setAttr(ui(`plan-tab-${section}`), "aria-selected", String(isOpen));
+    setHidden(ui(`plan-${section}`), !isOpen);
+  }
 }
 
 function renderSaveBar() {
@@ -213,7 +220,7 @@ function renderSaveBar() {
   setText("plan-save-state", dirty ? "Canvis sense desar" : "Tot desat");
   setAttr(ui("plan-save-state"), "data-dirty", String(dirty));
   ui("plan-revert").disabled = !dirty;
-  ui("plan-save").disabled = !dirty || invalidHours.size > 0;
+  ui("plan-save").disabled = !dirty || invalidHours.size > 0 || invalidGroupFloors.size > 0;
 }
 
 // ---------- Week types ----------
@@ -697,6 +704,222 @@ function removeAssignment(week) {
   renderSaveBar();
 }
 
+// ---------- Groups ----------
+
+function groupNames() {
+  return Object.keys(planDraft.groups);
+}
+
+function renderGroups() {
+  renderGroupForm();
+  const body = ui("plan-groups-body");
+  body.replaceChildren();
+  const names = groupNames();
+
+  names.forEach((name, index) => {
+    const group = planDraft.groups[name];
+    const row = element("tr");
+    const title = element("th", "", name);
+    title.scope = "row";
+    const count = group.blocks.filter((block) => planBlocks.includes(block)).length;
+    title.append(element("small", "", `  · ${count === 1 ? "1 bloc" : `${count} blocs`}`));
+
+    const floorCell = element("td");
+    const label = element("label", "plan-floor-field");
+    const input = element("input", "plan-input plan-floor-input");
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.placeholder = "—";
+    input.value = hoursFieldText(group.floor);
+    input.setAttribute("aria-label", `Terra general de ${name} (buit: sense terra)`);
+    input.addEventListener("input", () => onGroupFloorInput(name, input));
+    label.append(input, element("span", "", "h"));
+    floorCell.append(label);
+
+    const actions = element("td");
+    const box = element("div", "plan-row-actions");
+    const up = smallButton("↑", () => moveGroup(name, -1), `Puja ${name}`);
+    const down = smallButton("↓", () => moveGroup(name, 1), `Baixa ${name}`);
+    up.disabled = index === 0;
+    down.disabled = index === names.length - 1;
+    box.append(up, down,
+      smallButton("Canvia el nom", () => openGroupForm({ mode: "rename", group: name }), `Canvia el nom de ${name}`),
+      smallButton("Esborra", () => deleteGroup(name), `Esborra el grup ${name}`));
+    actions.append(box);
+    row.append(title, floorCell, actions);
+    body.append(row);
+  });
+
+  const others = element("tr", "is-past");
+  const othersTitle = element("th", "", OTHERS_GROUP_NAME);
+  othersTitle.scope = "row";
+  others.append(othersTitle, element("td", "", "—"), element("td", "plan-note-cell", "Blocs sense grup"));
+  body.append(others);
+
+  renderBlockGroups();
+}
+
+function renderBlockGroups() {
+  const body = ui("plan-blocks-body");
+  body.replaceChildren();
+  const options = [...groupNames(), { value: "", label: `Sense grup (${OTHERS_GROUP_NAME})` }];
+  for (const block of planBlocks) {
+    const row = element("tr");
+    const name = element("th", "", block);
+    name.scope = "row";
+    const cell = element("td");
+    const select = blockGroupSelectFor(block);
+    select.control.setOptions(options);
+    select.control.setValue(groupOf(block));
+    cell.append(select.root);
+    row.append(name, cell);
+    body.append(row);
+  }
+}
+
+function blockGroupSelectFor(block) {
+  if (!blockGroupSelects[block]) {
+    const root = element("div", "glass-select plan-select plan-select-small glass");
+    root.id = `plan-block-group-${Object.keys(blockGroupSelects).length}`;
+    const control = createGlassSelect(root, {
+      placeholder: `Sense grup (${OTHERS_GROUP_NAME})`,
+      label: `Grup de ${block}`,
+      onChange: (group) => assignBlockToGroup(block, group),
+    });
+    blockGroupSelects[block] = { root, control };
+  }
+  return blockGroupSelects[block];
+}
+
+function groupOf(block) {
+  return groupNames().find((name) => planDraft.groups[name].blocks.includes(block)) || "";
+}
+
+// A block is in one group at most: take it out of all of them, then add it to the chosen one.
+function assignBlockToGroup(block, group) {
+  for (const name of groupNames()) {
+    planDraft.groups[name].blocks = planDraft.groups[name].blocks.filter((item) => item !== block);
+  }
+  if (group) {
+    planDraft.groups[group].blocks.push(block);
+  }
+  renderPlan();
+}
+
+function onGroupFloorInput(name, input) {
+  const value = parseHoursField(input.value);
+  if (Number.isNaN(value)) {
+    invalidGroupFloors.add(name);
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    invalidGroupFloors.delete(name);
+    input.removeAttribute("aria-invalid");
+    if (value === null) {
+      delete planDraft.groups[name].floor;
+    } else {
+      planDraft.groups[name].floor = value;
+    }
+  }
+  setText("plan-groups-error", invalidGroupFloors.size
+    ? "Hi ha terres que no són un número (per exemple, 1,5). Corregeix-los per poder desar."
+    : "");
+  renderTypes(); // the "terra" boxes of the week types show the general floor in grey
+  renderSaveBar();
+}
+
+// Change the order of the groups (= order of the tabs of the dial).
+function moveGroup(name, step) {
+  const names = groupNames();
+  const from = names.indexOf(name);
+  const to = from + step;
+  if (to < 0 || to >= names.length) {
+    return;
+  }
+  [names[from], names[to]] = [names[to], names[from]];
+  planDraft.groups = Object.fromEntries(names.map((item) => [item, planDraft.groups[item]]));
+  renderPlan();
+}
+
+function openGroupForm(mode) {
+  groupFormMode = mode;
+  renderGroupForm();
+  const input = ui("plan-group-input");
+  input.value = mode.mode === "rename" ? mode.group : "";
+  input.focus();
+  input.select();
+}
+
+function closeGroupForm() {
+  groupFormMode = null;
+  renderGroupForm();
+}
+
+function renderGroupForm() {
+  setHidden(ui("plan-group-form"), !groupFormMode);
+  setText("plan-group-label", groupFormMode?.mode === "rename"
+    ? `Nom nou per al grup «${groupFormMode.group}»`
+    : "Nom del grup nou");
+  setText("plan-group-error", "");
+}
+
+function submitGroupForm() {
+  const name = ui("plan-group-input").value.trim();
+  const oldName = groupFormMode?.mode === "rename" ? groupFormMode.group : null;
+  if (!name) {
+    setText("plan-group-error", "Escriu un nom.");
+    return;
+  }
+  if (name.toLocaleLowerCase("ca") === OTHERS_GROUP_NAME.toLocaleLowerCase("ca")) {
+    setText("plan-group-error", `«${OTHERS_GROUP_NAME}» està reservat per als blocs sense grup.`);
+    return;
+  }
+  if (name in planDraft.groups && name !== oldName) {
+    setText("plan-group-error", `Ja hi ha un grup que es diu «${name}».`);
+    return;
+  }
+  if (oldName === null) {
+    planDraft.groups[name] = { blocks: [] };
+  } else if (name !== oldName) {
+    renameGroup(oldName, name);
+  }
+  groupFormMode = null;
+  renderPlan();
+}
+
+// Rename a group, keeping its place, and the own floors of the week types with it.
+function renameGroup(oldName, newName) {
+  planDraft.groups = Object.fromEntries(
+    Object.entries(planDraft.groups).map(([name, group]) => [name === oldName ? newName : name, group]));
+  for (const floors of Object.values(planDraft.floors)) {
+    if (oldName in floors) {
+      floors[newName] = floors[oldName];
+      delete floors[oldName];
+    }
+  }
+  if (invalidGroupFloors.delete(oldName)) {
+    invalidGroupFloors.add(newName);
+  }
+}
+
+async function deleteGroup(name) {
+  const count = planDraft.groups[name].blocks.length;
+  const detail = count === 0
+    ? "No té cap bloc."
+    : `${count === 1 ? "El seu bloc passarà" : `Els seus ${count} blocs passaran`} a «${OTHERS_GROUP_NAME}».`;
+  if (!(await askPlanConfirm(`Segur que vols esborrar el grup «${name}»? ${detail} També s'esborraran els terres propis que tenia als tipus de setmana.`, "Sí, esborra'l"))) {
+    return;
+  }
+  delete planDraft.groups[name];
+  for (const [type, floors] of Object.entries(planDraft.floors)) {
+    delete floors[name];
+    if (Object.keys(floors).length === 0) {
+      delete planDraft.floors[type];
+    }
+  }
+  invalidGroupFloors.delete(name);
+  renderPlan();
+}
+
 // ---------- Saving ----------
 
 // Week types whose hours or floors changed and that some past week was using.
@@ -705,12 +928,19 @@ function changesAffectingPastWeeks(fromMonday) {
   for (const [name, origin] of Object.entries(typeOrigins)) {
     const before = planSaved.week_types[origin];
     const changed = before && (!sameHours(planDraft.week_types[name], before)
-      || stableJson(planDraft.floors[name] || {}) !== stableJson(planSaved.floors[origin] || {}));
+      || !sameOwnFloors(planDraft.floors[name] || {}, planSaved.floors[origin] || {}));
     if (changed && wasUsedBefore(origin, fromMonday)) {
       changes.push({ previous: origin, current: name });
     }
   }
   return changes;
+}
+
+// Own floors of a type, compared only for the groups that exist both before and now
+// (a renamed or deleted group is a change of the groups, not of the week type).
+function sameOwnFloors(now, before) {
+  const groups = Object.keys(planDraft.groups).filter((group) => group in planSaved.groups);
+  return groups.every((group) => now[group] === before[group]);
 }
 
 function sameHours(first, second) {
@@ -731,7 +961,7 @@ function savedDefaultInDraft() {
 }
 
 async function savePlan() {
-  if (!isPlanDirty() || invalidHours.size > 0) {
+  if (!isPlanDirty() || invalidHours.size > 0 || invalidGroupFloors.size > 0) {
     return;
   }
   const today = currentMonday();
@@ -889,6 +1119,19 @@ function setUpPlanView() {
 
   ui("plan-tab-types").addEventListener("click", () => { planSection = "types"; renderPlanSections(); });
   ui("plan-tab-calendar").addEventListener("click", () => { planSection = "calendar"; renderPlanSections(); });
+  ui("plan-tab-groups").addEventListener("click", () => { planSection = "groups"; renderPlanSections(); });
+
+  ui("plan-group-new").addEventListener("click", () => openGroupForm({ mode: "new" }));
+  ui("plan-group-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitGroupForm();
+  });
+  ui("plan-group-cancel").addEventListener("click", closeGroupForm);
+  ui("plan-group-input").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeGroupForm();
+    }
+  });
 
   ui("plan-new").addEventListener("click", () => openNameForm("new"));
   ui("plan-duplicate").addEventListener("click", () => openNameForm("duplicate"));

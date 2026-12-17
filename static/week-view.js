@@ -1,8 +1,8 @@
 // NotionCronoTool - weekly view: planned vs actual hours.
 //
 // Left: week navigation and a table per block (also the accessible
-// "table view" of the chart). Right: the stopwatch dial shows one group
-// (PM, Dades, Altres) at a time; each block is a slice with two arcs:
+// "table view" of the chart). Right: the stopwatch dial shows one group of
+// the plan (e.g. PM, Dades, Altres) at a time; each block is a slice with two arcs:
 // outer and pale = planned, inner and stronger = actual.
 // Uses ui, setText, setAttr, setHidden from app.js.
 
@@ -17,7 +17,11 @@ const MAX_ARC_DEG = 359.99;   // an SVG arc cannot draw a full circle in one pie
 
 let weekData = null;
 let weekStart = "";           // Monday shown ("" = the current week)
-let selectedGroup = "PM";
+let selectedGroup = "";       // "" = the first group
+// Group colours by position (the first group is orange, the second blue...); "Altres" is always green.
+const GROUP_COLORS = ["#ffb547", "#8ec5ff", "#d7b0ff", "#ff9fb0", "#ffe08a", "#8fe3d6"];
+const OTHERS_COLOR = "#b5e3a1";
+const OTHERS_NAME = "Altres";
 let selectedBlock = "";
 let weekRequestNumber = 0;    // ignores old answers when changing week quickly
 
@@ -166,10 +170,35 @@ function tableRow(name, note, planned, actual, className) {
   return row;
 }
 
+// One tab per group. The buttons are only rebuilt when the list of groups changes.
 function renderGroupTabs() {
-  for (const tab of document.querySelectorAll(".group-tab")) {
-    setAttr(tab, "aria-selected", String(tab.dataset.group === selectedGroup));
+  const box = ui("group-tabs");
+  const names = weekData.groups.map((group) => group.name);
+  if (box.dataset.names !== names.join("\n")) {
+    box.replaceChildren(...names.map((name) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "group-tab";
+      tab.setAttribute("role", "tab");
+      tab.dataset.group = name;
+      tab.textContent = name;
+      tab.addEventListener("click", () => selectGroup(name));
+      return tab;
+    }));
+    box.dataset.names = names.join("\n");
   }
+  const selected = getSelectedGroup().name;
+  for (const tab of box.children) {
+    setAttr(tab, "aria-selected", String(tab.dataset.group === selected));
+  }
+}
+
+function groupColor(name) {
+  if (name === OTHERS_NAME) {
+    return OTHERS_COLOR;
+  }
+  const index = weekData.groups.findIndex((group) => group.name === name);
+  return GROUP_COLORS[Math.max(0, index) % GROUP_COLORS.length];
 }
 
 function getSelectedGroup() {
@@ -181,6 +210,7 @@ function renderDial() {
   const layer = ui("week-segments");
   layer.replaceChildren();
   ui("week-card").dataset.group = group.name;
+  ui("week-card").style.setProperty("--group-color", groupColor(group.name));
 
   // Faint full rings behind the slices.
   layer.append(svgCircle(PLANNED_RADIUS, "dial-track"), svgCircle(ACTUAL_RADIUS, "dial-track"));
@@ -348,7 +378,4 @@ function setUpWeekView() {
   ui("week-prev").addEventListener("click", () => weekData && loadWeek(weekData.previousStart));
   ui("week-next").addEventListener("click", () => weekData && loadWeek(weekData.nextStart));
   ui("week-today").addEventListener("click", () => loadWeek(""));
-  for (const tab of document.querySelectorAll(".group-tab")) {
-    tab.addEventListener("click", () => selectGroup(tab.dataset.group));
-  }
 }

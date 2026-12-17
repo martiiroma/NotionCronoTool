@@ -1138,13 +1138,7 @@ body[data-view="week"] .week-card {
   overflow-y: auto;
 }
 
-.week-card[data-group="Dades"] {
-  --group-color: #8ec5ff;
-}
-
-.week-card[data-group="Altres"] {
-  --group-color: #b5e3a1;
-}
+/* The colour of each group (--group-color) is set by week-view.js, by position */
 
 .dial-track {
   fill: none;
@@ -1225,15 +1219,18 @@ body[data-view="week"] .week-card {
 
 .group-tabs {
   display: inline-flex;
+  flex-wrap: wrap; /* many groups: a second line instead of overflowing the card */
+  justify-content: center;
+  max-width: 100%;
   gap: 4px;
   margin: 4px 0 10px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 22px;
   background: rgba(255, 255, 255, 0.1);
 }
 
 .group-tab {
-  padding: 6px 16px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
@@ -1847,4 +1844,60 @@ body[data-view="plan"] .layout {
   font-weight: 600;
   line-height: 1.45;
   text-shadow: var(--text-shadow);
+}
+
+/* Groups section */
+.plan-hint-inline {
+  flex: 1;
+  min-width: 240px;
+  margin: 0;
+}
+
+.plan-groups-table {
+  margin-top: 14px;
+}
+
+/* Only the list of blocks scrolls; the groups stay in view */
+.plan-groups-scroll {
+  max-height: max(200px, calc(100vh - 560px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+
+.plan-groups-table .plan-col-floor {
+  width: 150px;
+}
+
+.plan-groups-table .plan-col-group-actions {
+  width: 330px;
+}
+
+.plan-groups-table .plan-floor-field {
+  margin-left: 0;
+}
+
+.plan-note-cell {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.plan-subheading {
+  margin: 22px 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-shadow: var(--text-shadow);
+}
+
+.plan-blocks-table .plan-col-block-group {
+  width: 300px;
+}
+
+.plan-blocks-table td {
+  text-align: left;
+}
+
+.plan-blocks-table .plan-select {
+  min-width: 0;
+  width: 100%;
 }
