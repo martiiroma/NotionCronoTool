@@ -71,6 +71,12 @@ floor = 8
 "IT Academy" = 0
 
 
+# ---------- Floors of a week type (instead of the group's general floor) ----------
+
+[floors."Setmana amb curs presencial"]
+"PM" = 6
+
+
 # ---------- Calendar: week type for a given Monday (YYYY-MM-DD) ----------
 [calendar]
 "2027-01-04" = "Setmana amb curs presencial"

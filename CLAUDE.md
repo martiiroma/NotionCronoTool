@@ -58,9 +58,10 @@ Si creus que alguna d'aquestes decisions no és bona, digues-m'ho i explica'm pe
 
 Per programar, totes per a **PowerShell**, des de la carpeta del projecte:
 
-- Activar l'entorn virtual: `.\.venv\Scripts\Activate.ps1` (el prompt comença per `(.venv)`).
-- Instal·lar dependències: `pip install -r requirements.txt`
-- Arrencar el servidor: `python app.py` (Ctrl+C per aturar-lo).
+- No cal activar l'entorn virtual (la política d'execució de PowerShell bloqueja `Activate.ps1` en aquest PC): les ordres criden directament `.\.venv\Scripts\python.exe`.
+- Instal·lar dependències: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
+- Arrencar el servidor: `.\.venv\Scripts\python.exe app.py` (Ctrl+C per aturar-lo).
+- Proves automàtiques: `.\.venv\Scripts\python.exe -m unittest -v`
 - Obrir l'eina: <http://localhost:5000>
 
 Notes: la ruta del projecte té espais, posa-la entre cometes. `notion-client` 3.1.0 fa servir l'API de Notion `2025-09-03` (data sources), definida a `notion_api.py`.

@@ -1,6 +1,6 @@
 # SPEC — NotionCronoTool v1
 
-*Versió 1.5 (fase 6: configuració del pla) · 13/12/2026 · Responsable: autor del repositori · Canvis respecte a la 1.0 a la secció 9*
+*Versió 1.6 (final de la fase 6) · 17/12/2026 · Responsable: autor del repositori · Canvis respecte a la 1.0 a la secció 9*
 
 ## 1. Problema i objectiu
 
@@ -120,18 +120,18 @@ Fins ara, canviar les hores previstes volia dir editar `config/plan.toml` a mà 
 
 ### HU9 — Configurar el pla setmanal (fase 6)
 *Com a estudiant, vull canviar el meu pla d'hores des de l'eina, sense editar fitxers ni demanar-ho a Claude Code.*
-- [ ] Una tercera pestanya, al costat de 📌 Inici i 📅 Setmana, amb icona d'engranatge. El títol «Configuració del pla setmanal» surt en passar-hi el ratolí o el focus del teclat, i el llegeix el lector de pantalla.
-- [ ] **Tipus de setmana:** puc crear-ne un de nou (en blanc o com a còpia d'un altre), canviar-ne el nom, editar-ne les hores per bloc i esborrar-lo amb confirmació. Un dels tipus és el **per defecte** i no es pot esborrar.
-- [ ] Els blocs de cada tipus són les opcions de `Bloc` de Notion. Les hores són ≥ 0 i admeten decimals (per exemple, 1,5). Mentre edito, veig el total de cada grup al costat del seu terra i el total de la setmana.
-- [ ] **Terra per tipus:** cada tipus pot tenir un terra propi per a cada grup (per exemple, PM 0 h en una setmana de vacances). Si el deixo buit, fa servir el terra general del grup. La vista Setmana fa servir el terra del tipus de la setmana.
-- [ ] **Canvis a partir d'una data:** si deso canvis (d'hores o de terres) d'un tipus que ja s'ha fet servir en setmanes passades, l'eina em pregunta si s'apliquen a totes les setmanes o només a partir d'un dilluns (per defecte, el de la setmana actual). En el segon cas, guarda les hores anteriors en una còpia («Nom (fins al dd/mm/aaaa)») i l'assigna a les setmanes passades que feien servir el tipus, de manera que el seu previst no canvia.
-- [ ] **Calendari:** assigno un tipus a un dilluns concret o a un interval de dilluns (de… a…) i veig la llista de setmanes assignades. Puc canviar o treure una assignació. Les setmanes sense assignació fan servir el tipus per defecte. Si esborro un tipus assignat, l'eina m'avisa i aquelles setmanes tornen al tipus per defecte.
-- [ ] **Grups:** puc crear-ne, canviar-los el nom, esborrar-los, canviar-ne l'ordre, fixar-ne el terra general i assignar-hi blocs. Cada bloc és com a màxim a un grup; els que no en tenen surten a «Altres», un nom reservat. Si esborro un grup, els seus blocs passen a «Altres»; si li canvio el nom, els terres propis dels tipus el segueixen.
-- [ ] Si el pla fa servir un bloc que no existeix a Notion, l'eina ho marca i em deixa passar-ne les hores a un bloc existent o esborrar-lo.
-- [ ] Els canvis només es desen en prémer «Desa». Si surto de la pestanya amb canvis sense desar, l'eina m'avisa.
-- [ ] Abans de desar, l'eina guarda una còpia de la versió anterior a `config/plan.backup.toml`. Si `plan.toml` ha canviat fora de l'eina mentre tenia la pestanya oberta, no el sobreescriu i m'avisa.
-- [ ] Després de desar, la vista Setmana fa servir el pla nou sense reiniciar el servidor: mostra el nom del tipus de setmana i les pestanyes de grups de l'esfera surten de la configuració.
-- [ ] L'eina no toca Notion en cap moment: ni les sessions, ni les notes, ni les propietats.
+- [x] Una tercera pestanya, al costat de 📌 Inici i 📅 Setmana, amb icona d'engranatge. El títol «Configuració del pla setmanal» surt en passar-hi el ratolí o el focus del teclat, i el llegeix el lector de pantalla.
+- [x] **Tipus de setmana:** puc crear-ne un de nou (en blanc o com a còpia d'un altre), canviar-ne el nom, editar-ne les hores per bloc i esborrar-lo amb confirmació. Un dels tipus és el **per defecte** i no es pot esborrar.
+- [x] Els blocs de cada tipus són les opcions de `Bloc` de Notion. Les hores són ≥ 0 i admeten decimals (per exemple, 1,5). Mentre edito, veig el total de cada grup al costat del seu terra i el total de la setmana.
+- [x] **Terra per tipus:** cada tipus pot tenir un terra propi per a cada grup (per exemple, PM 0 h en una setmana de vacances). Si el deixo buit, fa servir el terra general del grup. La vista Setmana fa servir el terra del tipus de la setmana.
+- [x] **Canvis a partir d'una data:** si deso canvis (d'hores o de terres) d'un tipus que ja s'ha fet servir en setmanes passades, l'eina em pregunta si s'apliquen a totes les setmanes o només a partir d'un dilluns (per defecte, el de la setmana actual). En el segon cas, guarda les hores anteriors en una còpia («Nom (fins al dd/mm/aaaa)») i l'assigna a les setmanes passades que feien servir el tipus, de manera que el seu previst no canvia.
+- [x] **Calendari:** assigno un tipus a un dilluns concret o a un interval de dilluns (de… a…) i veig la llista de setmanes assignades. Puc canviar o treure una assignació. Les setmanes sense assignació fan servir el tipus per defecte. Si esborro un tipus assignat, l'eina m'avisa i aquelles setmanes tornen al tipus per defecte.
+- [x] **Grups:** puc crear-ne, canviar-los el nom, esborrar-los, canviar-ne l'ordre, fixar-ne el terra general i assignar-hi blocs. Cada bloc és com a màxim a un grup; els que no en tenen surten a «Altres», un nom reservat. Si esborro un grup, els seus blocs passen a «Altres»; si li canvio el nom, els terres propis dels tipus el segueixen.
+- [x] Si el pla fa servir un bloc que no existeix a Notion, l'eina ho marca i em deixa passar-ne les hores a un bloc existent o esborrar-lo.
+- [x] Els canvis només es desen en prémer «Desa». Si surto de la pestanya amb canvis sense desar, l'eina m'avisa.
+- [x] Abans de desar, l'eina guarda una còpia de la versió anterior a `config/plan.backup.toml`. Si `plan.toml` ha canviat fora de l'eina mentre tenia la pestanya oberta, no el sobreescriu i m'avisa.
+- [x] Després de desar, la vista Setmana fa servir el pla nou sense reiniciar el servidor: mostra el nom del tipus de setmana i les pestanyes de grups de l'esfera surten de la configuració.
+- [x] L'eina no toca Notion en cap moment: ni les sessions, ni les notes, ni les propietats.
 
 ## 5. Model de dades a Notion
 
@@ -285,5 +285,8 @@ default_week_type = "Setmana tipus"
 | 19 | Els blocs **continuen creant-se a Notion**; la configuració només hi assigna hores i grups | — | L'eina no modifica propietats de Notion (`CLAUDE.md`). Es valida que cada bloc del pla existeixi a Notion, perquè el mateix bloc amb dos noms diferents dins el pla feia que les seves hores no es comptessin |
 | 20 | En desar un tipus, puc aplicar els canvis **només a partir d'un dilluns**; l'eina conserva les hores anteriors en una còpia per a les setmanes passades. El calendari admet **intervals** de dilluns | Editar un tipus canviava també el previst de les setmanes passades | Petició de l'usuari en revisar l'SPEC: la vista Setmana d'una setmana passada ha de mostrar el pla que hi havia aleshores |
 | 21 | **Terra per tipus de setmana**, opcional: si un tipus no en té, val el terra general del grup | El terra era del grup i valia igual per a totes les setmanes | Petició de l'usuari en provar el pas 6.3: una setmana de vacances no ha de tenir el mateix mínim que una setmana normal |
+| 22 | Els fitxers de la pàgina es demanen amb un **número de versió**, i si l'eina s'actualitza amb una pestanya oberta surt l'avís «L'eina s'ha actualitzat: recarrega la pàgina» | El navegador podia fer servir una còpia antiga del codi | En provar el pas 6.3 a Firefox, el camp del terra no deixava escriure fins a recarregar amb Ctrl+F5: la pàgina barrejava codi vell i nou |
 
-**Impacte en el pressupost:** la fase 6 s'estima en 3–4 h; els tipus de setmana amb nom (canvi 16) hi afegeixen ~1 h i els canvis a partir d'una data (canvi 20), ~45 min. Acceptat el 13/12/2026. El terra per tipus (canvi 21) hi afegeix ~45 min més; acceptat el 16/12/2026. Si la fase s'allarga, el primer retall és el pas 6.4 (grups editables).
+**Impacte en el pressupost:** la fase 6 s'estima en 3–4 h; els tipus de setmana amb nom (canvi 16) hi afegeixen ~1 h i els canvis a partir d'una data (canvi 20), ~45 min. Acceptat el 13/12/2026. El terra per tipus (canvi 21) hi afegeix ~45 min més; acceptat el 16/12/2026. Si la fase s'allarga, el primer retall és el pas 6.4 (grups editables). El canvi 22 és petit (~15 min) i no es va retallar res.
+
+**Tancament de la fase 6 (17/12/2026):** HU9 supera la seva prova manual, amb els passos 6.2 a 6.4 provats per l'usuari i 30 proves automàtiques del pla. Resultat respecte als criteris (§1): crear, omplir i assignar un tipus de setmana sense obrir cap fitxer ✅; cap dada perduda (l'eina no escriu a Notion i el pla real es va convertir al format nou amb totes les hores) ✅; unes 3 h de dedicació, segons l'estimació de l'usuari, davant de les ~5,75 h previstes ✅. El registre del procés és a `docs/fase-6-configuracio-pla.md`.

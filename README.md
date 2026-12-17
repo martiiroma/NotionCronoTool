@@ -4,9 +4,11 @@ Cronòmetre d'hores d'estudi per blocs que desa cada sessió a **Notion** i most
 
 Una pàgina al navegador, en local, amb estètica de vidre esmerilat: tries el bloc, prems *Inicia*, i en acabar la sessió arriba sola a la teva base de dades de Notion.
 
-| Inici | Final de sessió | Vista setmanal |
-|---|---|---|
-| ![Pantalla d'inici amb una sessió en marxa](docs/img/home.png) | ![Modal de final de sessió](docs/img/modal.png) | ![Vista setmanal de previst davant de real](docs/img/week.png) |
+| Inici | Final de sessió |
+|---|---|
+| ![Pantalla d'inici amb una sessió en marxa](docs/img/home.png) | ![Modal de final de sessió](docs/img/modal.png) |
+| **Vista setmanal** | **Configuració del pla** |
+| ![Vista setmanal de previst davant de real](docs/img/week.png) | ![Pestanya de configuració del pla setmanal, amb valors d'exemple](docs/img/plan.png) |
 
 ---
 
@@ -16,7 +18,8 @@ Una pàgina al navegador, en local, amb estètica de vidre esmerilat: tries el b
 - **Límit de 3 h de temps actiu** per sessió, amb un missatge per descansar (i notificació del navegador si la pestanya no es veu).
 - **Final de sessió revisable:** resum, nota, sensació (Plaer, Neutre, Peatge) i tasca de Notion opcional. *Envia*, *Cancel·la* (queda pendent) o *Descarta*.
 - **No es perd cap sessió:** si recarregues o tanques la pestanya, continua on era; si Notion no respon, la sessió espera en una cua local i s'envia sola.
-- **Vista setmanal:** previst davant de real per bloc, els mínims setmanals (PM 10 h, Dades 8 h) i la sensació més habitual de cada bloc.
+- **Vista setmanal:** previst davant de real per bloc, els mínims setmanals de cada grup (per exemple, PM 10 h i Dades 8 h) i la sensació més habitual de cada bloc.
+- **Pla configurable des de l'eina** (pestanya ⚙): tipus de setmana amb nom («Setmana tipus», «Setmana de vacances»…), un calendari que assigna un tipus a cada dilluns, grups de blocs i mínims setmanals. Sense editar cap fitxer.
 - **Conviu amb el registre manual:** les sessions que entres a mà a Notion també compten.
 - **Arrencada amb un doble clic** (`start.bat`).
 
@@ -45,15 +48,13 @@ Obre **PowerShell** dins la carpeta de l'eina (a l'explorador: clic a la barra d
 
 ```powershell
 py -3.15 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 - La primera crea un **entorn virtual**: una carpeta (`.venv`) amb les peces que l'eina necessita, separades de la resta de l'ordinador.
-- La segona l'activa (veuràs `(.venv)` al principi de la línia).
-- La tercera instal·la les tres llibreries que fa servir l'eina (Flask, python-dotenv i notion-client).
+- La segona instal·la, dins d'aquesta carpeta, les tres llibreries que fa servir l'eina (Flask, python-dotenv i notion-client).
 
-> Si PowerShell diu que no pot executar scripts, escriu una vegada `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` i torna-ho a provar.
+> No cal «activar» l'entorn: les ordres criden directament el Python de `.venv`. Així no topes amb el bloqueig de *scripts* de PowerShell.
 
 ### 4. Preparar Notion
 
@@ -105,13 +106,15 @@ El `.env` és personal i no es puja mai al repositori.
 
 ### 6. Les teves hores previstes
 
-La primera vegada que obris l'eina es crearà `config/plan.toml` a partir de l'exemple. Obre'l amb el Bloc de notes i posa-hi les teves hores:
+La primera vegada que obris l'eina es crearà `config/plan.toml` a partir de l'exemple. Les hores es configuren **des de l'eina**, a la pestanya ⚙ *Configuració del pla setmanal*:
 
-- `[weeks.default]`: la **setmana tipus**, que es fa servir per a totes les setmanes.
-- `[weeks."2027-01-04"]`: una **setmana especial**, amb la data del dilluns. Pots afegir-ne tantes com vulguis.
-- `[groups.PM]` i `[groups.Dades]`: quins blocs formen cada grup i el seu **mínim setmanal**.
+- **Tipus de setmana:** cada tipus té un nom i les hores previstes de cada bloc. Un d'ells és el **per defecte** (el fan servir totes les setmanes sense assignació). Cada tipus pot tenir també un **mínim propi** per grup; si el deixes buit, val el mínim general del grup.
+- **Calendari:** assigna un tipus a una setmana o a un interval de setmanes (tria qualsevol dia: l'eina fa servir el dilluns).
+- **Grups:** quins blocs formen cada grup (PM, Dades…), en quin ordre surten i el seu **mínim setmanal** general.
 
-També hi pots canviar el títol, el límit de temps i el missatge del límit. Els canvis s'apliquen en recarregar la pàgina. Aquest fitxer és personal i no es puja al repositori.
+Res es desa fins que prems **Desa**. Si canvies un tipus que ja s'ha fet servir, l'eina et pregunta si el canvi s'aplica a totes les setmanes o **només a partir d'un dilluns**: així les setmanes passades conserven el previst que tenien. Abans de desar, guarda una còpia de la versió anterior a `config/plan.backup.toml`.
+
+El fitxer es continua podent editar a mà (títol, límit de temps i missatge del límit només es canvien així), però els comentaris que hi afegeixis no es conserven quan l'eina el desa. Aquest fitxer és personal i no es puja al repositori.
 
 **Els blocs** no es configuren aquí: surten de les opcions de la propietat `Bloc` de Notion. Si n'hi afegeixes un, apareix sol a l'eina.
 
@@ -137,7 +140,8 @@ Per tancar l'eina, tanca la finestra negra.
    - **Envia a Notion**: crea la fila a ⏱ Sessions.
    - **Cancel·la**: la sessió queda pendent (botó *Revisa i envia*).
    - **Descarta**: la llença, sense enviar res.
-4. A la pestanya 📅 tens la **vista setmanal**: navega entre setmanes, canvia entre *PM*, *Dades* i *Altres*, i clica una porció de l'esfera per veure'n el detall.
+4. A la pestanya 📅 tens la **vista setmanal**: navega entre setmanes, canvia de grup (*PM*, *Dades*, *Altres*…) i clica una porció de l'esfera per veure'n el detall.
+5. A la pestanya ⚙ ajustes el **pla**: tipus de setmana, calendari i grups (vegeu el pas 6).
 
 **No es perd res:** la sessió en curs es desa al navegador (fes servir sempre el mateix navegador). Si Notion no respon en enviar, la sessió es guarda a `data/queue.json` i s'envia sola quan torna la connexió.
 
@@ -151,6 +155,8 @@ Per tancar l'eina, tanca la finestra negra.
 | «N sessions pendents d'enviar a Notion» | Notion no responia. Es tornaran a enviar soles quan hi hagi connexió. |
 | La finestra negra diu que falta `.venv` o `.env` | Repeteix el pas 3 o el 5 d'aquesta guia. |
 | El vídeo va a batzegades | Fes servir una versió de 720p o deixa `background_video` buit. |
+| «L'eina s'ha actualitzat: recarrega la pàgina» | La pestanya és d'abans d'una actualització. Prem *Recarrega* (si tens canvis del pla sense desar, primer desa'ls). |
+| «El pla ha canviat fora de l'eina…» | Has editat `plan.toml` a mà amb la pestanya ⚙ oberta. Recarrega la pàgina i torna a fer els canvis. |
 
 ---
 
@@ -167,8 +173,9 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 ### Com s'ha gestionat
 
 - **Especificació primer.** Abans de cap línia de codi: problema, usuari, abast (dins i fora de la v1), vuit històries d'usuari amb criteris d'acceptació, model de dades i supòsits ([SPEC.md](SPEC.md)).
-- **Sis fases incrementals**, cadascuna amb el mateix cicle: pla curt → aprovació → construcció → **prova manual** per part de l'usuari → correccions → **commit**.
-- **Gestió del canvi.** Provar la interfície real va fer aflorar millores (un modal de revisió, blocs llegits de Notion, una vista setmanal interactiva). Cada canvi d'abast es va decidir explícitament, amb el motiu i l'impacte en el temps, i queda documentat al [Registre de canvis](SPEC.md#9-registre-de-canvis) (14 canvis).
+- **Fases incrementals** (sis per a la v1 i una iteració posterior), cadascuna amb el mateix cicle: pla curt → aprovació → construcció → **prova manual** per part de l'usuari → correccions → **commit**.
+- **Gestió del canvi.** Provar la interfície real va fer aflorar millores (un modal de revisió, blocs llegits de Notion, una vista setmanal interactiva, mínims per tipus de setmana). Cada canvi d'abast es va decidir explícitament, amb el motiu i l'impacte en el temps, i queda documentat al [Registre de canvis](SPEC.md#9-registre-de-canvis) (22 canvis).
+- **Proves automàtiques on hi ha risc de perdre dades.** A la fase 6, l'eina passa a *escriure* el pla: 30 proves automàtiques comproven la conversió del format antic, les validacions i l'escriptura segura, sense tocar mai el pla real.
 - **Privacitat per disseny.** Secrets fora del codi (`.env`), pla personal fora del repositori, i revisió completa de l'historial abans de publicar-lo.
 
 | Fase | Contingut | Històries |
@@ -179,6 +186,7 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 | 3. Tasques | Selector de tasques amb cerca | HU6 |
 | 4. Previst davant de real | Vista setmanal, blocs des de Notion | HU7 |
 | 5. Tancament | `start.bat`, documentació, privacitat | HU8 |
+| 6. Configuració del pla *(desembre 2026)* | Pestanya ⚙: tipus de setmana, calendari, grups i mínims; escriptura segura del pla — [registre del procés](docs/fase-6-configuracio-pla.md) | HU9 |
 
 ### Decisions clau
 
@@ -186,7 +194,8 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 - **La fila es crea en enviar, no en iniciar**: Notion no s'omple de files a mig fer, i mentrestant la sessió viu al navegador.
 - **L'eina mai modifica l'estructura de Notion**: abans d'escriure comprova propietats i opcions, perquè Notion crearia en silenci una opció de *select* que no existís.
 - **Els totals sumen la fórmula `Hores` de Notion**: la vista setmanal coincideix exactament amb el que es veu a Notion.
-- **Notion és l'única font dels blocs**: un bloc nou no obliga a tocar cap fitxer.
+- **Notion és l'única font dels blocs**: un bloc nou no obliga a tocar cap fitxer. La pestanya de configuració hi assigna hores i grups, però no crea blocs.
+- **El pla es desa amb xarxa de seguretat**: validació abans d'escriure, còpia de la versió anterior i escriptura en dos temps (fitxer temporal i substitució), perquè un tall a mitges no el deixi mig escrit.
 
 ### Criteris d'èxit
 
@@ -195,6 +204,14 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 | La v1 funciona el diumenge 22/11/2026 | ✅ Fases 0–4 operatives el 22/11; empaquetament i documentació el 23/11 |
 | Registra totes les sessions de la setmana del 23/11 | ✅ 14 sessions registrades amb l'eina i cap a mà (comprovat el 07/12/2026) |
 | La construcció no passa de ~6 h | ⚠️ Menys de 8 h reals: el desviament ve dels canvis d'abast acceptats (registrats a l'SPEC) |
+
+**Fase 6 (configuració del pla)**
+
+| Criteri | Resultat |
+|---|---|
+| Crear un tipus de setmana, posar-hi hores i assignar-lo a un dilluns sense obrir cap fitxer | ✅ Des de la pestanya ⚙ |
+| No es perd cap dada (sessions i notes de Notion intactes; el pla antic es converteix amb totes les hores) | ✅ L'eina no toca Notion; conversió comprovada amb proves automàtiques i amb el pla real |
+| La fase es fa en unes 5,75 h (3–4 h previstes + canvis d'abast acceptats) | ✅ Unes 3 h de dedicació, segons l'estimació de l'usuari |
 
 ### Stack
 
@@ -206,6 +223,8 @@ Python 3.15 · Flask · [notion-client](https://github.com/ramnes/notion-sdk-py)
 - **Fases petites amb prova manual i commit** van fer que cada error fos fàcil de localitzar i que sempre hi hagués una versió que funcionava.
 - **El que es veu bé en un navegador pot fallar en un altre** (el desenfocament del vidre a Firefox): cal provar on es farà servir de veritat.
 - **La privacitat s'ha de revisar a l'historial, no només als fitxers**: una dada esborrada avui continua als commits d'ahir.
+- **Una eina que escriu dades necessita més proves que una que només les llegeix.** A la fase 6 es van afegir proves automàtiques i una còpia de seguretat abans de la primera escriptura real.
+- **Les validacions destapen errors reals.** La pestanya nova va detectar un bloc amb dos noms diferents dins el pla, que feia que unes hores previstes no es comptessin.
 
 ### Estructura del codi
 
@@ -216,6 +235,9 @@ Python 3.15 · Flask · [notion-client](https://github.com/ramnes/notion-sdk-py)
 | `notion_api.py` | Tota la comunicació amb Notion |
 | `session_sender.py` | Validació, enviament i cua local |
 | `weekly_report.py` | Càlcul de previst davant de real |
-| `plan_config.py` | Lectura de `config/plan.toml` |
-| `templates/index.html`, `static/` | La interfície (cronòmetre, modal, vista setmanal) |
+| `plan_config.py` | Lectura de `config/plan.toml` (també del format de la v1) |
+| `plan_editor.py` | Validació, canvis «a partir d'un dilluns» i escriptura segura del pla |
+| `templates/index.html`, `static/` | La interfície (cronòmetre, modal, vista setmanal, configuració del pla a `plan-view.js`) |
+| `tests/` | Proves automàtiques: `.\.venv\Scripts\python.exe -m unittest -v` |
 | `SPEC.md` | Especificació i registre de canvis |
+| `docs/fase-6-configuracio-pla.md` | Registre del procés de la fase 6 |
