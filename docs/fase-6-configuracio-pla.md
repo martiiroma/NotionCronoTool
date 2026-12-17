@@ -20,7 +20,7 @@ Després de la v1, les hores previstes de cada setmana eren en un fitxer de text
 |---|---|
 | Crear un tipus de setmana, posar-hi hores i assignar-lo a un dilluns sense obrir cap fitxer | ✅ |
 | No es perd cap dada: Notion no es toca i el pla actual es converteix al format nou amb totes les hores | ✅ |
-| La fase es fa en unes 5,75 h de dedicació | ✅ Unes 3 h, segons l'estimació de l'usuari |
+| La fase es fa en unes 5,75 h de dedicació | ✅ 3 h (tres sessions d'una hora) |
 
 ## 3. Decisions
 
@@ -66,7 +66,7 @@ Cada pas va seguir el mateix cicle: pla curt → «ok» → construcció → pro
 - **Proves automàtiques (30):** conversió del format de la v1, tipus de setmana, terres, escriptura i relectura del fitxer, validacions (hores, dates, grups, el nom reservat «Altres»), canvis «a partir d'un dilluns» i desat amb detecció de conflictes. S'executen amb `.\.venv\Scripts\python.exe -m unittest -v` i no toquen mai el pla real.
 - **Proves de la interfície en un entorn aïllat:** una còpia de l'eina amb el pla d'exemple, sense connexió a Notion, conduïda per un navegador automàtic (Edge i Firefox sense finestra) per revisar el disseny i els fluxos abans de cada prova manual.
 - **Proves manuals de l'usuari** al seu navegador i amb el seu pla, al final dels passos 6.2, 6.3 i 6.4, seguint una guia pas a pas.
-- **Xarxa de seguretat:** abans de la primera escriptura real, l'usuari va guardar una còpia del pla. L'eina, a més, en desa una a `config/plan.backup.toml` cada vegada.
+- **Xarxa de seguretat:** cada vegada que l'eina desa el pla, abans en guarda la versió anterior a `config/plan.backup.toml`. La guia de prova també proposava una còpia manual abans de la primera escriptura real, però no es va fer: la protecció va ser la còpia automàtica.
 
 ## 7. Incidències
 
@@ -75,7 +75,7 @@ Cada pas va seguir el mateix cicle: pla curt → «ok» → construcció → pro
 | Un bloc del pla real tenia dos noms diferents («PM» i «Project Management»), i unes hores previstes no es comptaven | Error antic del fitxer escrit a mà | La validació nova el va detectar. L'usuari el va corregir des de la pestanya, aplicant-ho a totes les setmanes |
 | A Firefox, el camp del terra no deixava escriure | La pàgina feia servir una còpia antiga del codi (es va arreglar amb Ctrl+F5). No es va poder reproduir en un navegador net | Canvi 22: fitxers amb número de versió i avís quan l'eina s'actualitza |
 | L'ordre de PowerShell per activar l'entorn virtual estava bloquejada | Política d'execució de Windows | Les ordres criden directament el Python de `.venv`. README i guia actualitzats |
-| Concordança incorrecta en un missatge de confirmació | Error de redacció | Corregit en la revisió de l'usuari |
+| Concordança incorrecta en un missatge de confirmació | Error de redacció | Detectat i corregit per Claude Code a la prova amb el navegador automàtic, abans de la prova de l'usuari |
 | Desordre dels grups en enviar-los al navegador | Flask ordenava alfabèticament les claus | Configuració per mantenir l'ordre del pla |
 
 ## 8. Resultat

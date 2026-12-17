@@ -211,7 +211,7 @@ Segueixo un pla d'estudi amb hores previstes per bloc. Sense un registre, la rev
 |---|---|
 | Crear un tipus de setmana, posar-hi hores i assignar-lo a un dilluns sense obrir cap fitxer | ✅ Des de la pestanya ⚙ |
 | No es perd cap dada (sessions i notes de Notion intactes; el pla antic es converteix amb totes les hores) | ✅ L'eina no toca Notion; conversió comprovada amb proves automàtiques i amb el pla real |
-| La fase es fa en unes 5,75 h (3–4 h previstes + canvis d'abast acceptats) | ✅ Unes 3 h de dedicació, segons l'estimació de l'usuari |
+| La fase es fa en unes 5,75 h (3–4 h previstes + canvis d'abast acceptats) | ✅ 3 h de dedicació (tres sessions d'una hora) |
 
 ### Stack
 
